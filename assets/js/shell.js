@@ -1,8 +1,8 @@
 /* =========================================================================
    CashAuto — Shared chrome (icons, logo, marketing header + footer)
-   Pages set <body data-shell="marketing" data-active="home|agro|tech|blog">
+   Pages set <body data-shell="marketing" data-active="home|agro|tech">
    to auto-render the header into #site-header and footer into #site-footer.
-   All chrome links are root-absolute so pages in /blog/ resolve correctly.
+   All chrome links are root-absolute.
    ========================================================================= */
 (function () {
   "use strict";
@@ -87,7 +87,7 @@
   function whatsappLink(className) {
     if (!/^\+?[1-9]\d{7,14}$/.test(WHATSAPP_NUMBER)) return "";
     const number = WHATSAPP_NUMBER.replace(/^\+/, "");
-    const message = encodeURIComponent("Dobrý den, zajímají mě podmínky dočasného výkupu pro podnikatele.");
+    const message = encodeURIComponent("Dobrý den, zajímají mě podmínky výkupu se zpětným odkupem pro podnikatele.");
     return `<a class="${className}" href="https://wa.me/${number}?text=${message}" target="_blank" rel="noopener noreferrer">Napsat na WhatsApp</a>`;
   }
 
@@ -119,7 +119,7 @@
             return `<tr${key === current ? ' class="pricing-current"' : ""}><th scope="row"><a href="${href}">${v.name}</a><span>${v.label}</span></th><td>${percent(v.vykupRate)}</td><td>${percent(v.feeRate)}</td></tr>`;
           }).join("")}</tbody></table></div>
         <p class="pricing-note"><strong>Obě procenta vycházejí z odhadní hodnoty, nikoli z vyplacené částky.</strong> Nižší procentní sazba proto sama o sobě neznamená nižší poplatek v Kč. Konkrétní výkupní cenu, poplatky za zvolenou dobu a cenu zpětného odkupu uvidíte před podpisem.</p>
-        <p class="muted mb-0" style="font-size:var(--fs-sm)">Orientační propočet není závazná nabídka. Stav a hodnotu majetku i podmínky každé žádosti posuzujeme individuálně. <a href="/compliance.html">Férovost &amp; compliance</a></p>
+        <p class="muted mb-0" style="font-size:var(--fs-sm)">Orientační propočet není závazná nabídka. Cena je orientační; konečnou cenu stanovíme po posouzení majetku. Podmínky každé žádosti posuzujeme individuálně.</p>
       </div></section>`;
     });
   }
@@ -140,7 +140,7 @@
   const NAV = [
     { label: "Jak to funguje", anchor: "jak-to-funguje", key: "" },
     { label: "Kalkulačka", anchor: "kalkulacka", key: "" },
-    { label: "Rádce", href: "/blog/", key: "blog" },
+    { label: "Časté dotazy", anchor: "faq", key: "" },
   ];
 
   function navLinks(active, items) {
@@ -189,7 +189,7 @@
     ${familyHTML(active)}
     <div class="mobile-menu" id="mobileMenu">
       <nav aria-label="Mobilní navigace"><ul class="nav-links">${navLinks(active, LINES)}${navLinks(active)}
-        <li><a href="/compliance.html">Férovost &amp; compliance</a></li>
+        <li><a href="/kontakt.html">Kontakt</a></li>
         <li><a href="/prihlaseni.html">Přihlásit do klientské zóny</a></li>
       </ul></nav>
       <div class="mm-actions">
@@ -200,16 +200,14 @@
   }
 
   function footerHTML() {
-    const A = (window.AK && window.AK.articles) || [];
-    const guide = A.slice(0, 5).map(a => `<li><a href="/blog/${a.slug}.html">${a.title}</a></li>`).join("");
     return `
     <footer class="site-footer">
       <div class="container">
         <div class="lane" aria-hidden="true"></div>
-        <div class="footer-grid cols-5">
+        <div class="footer-grid cols-4">
           <div>
             <a class="brand" href="/" aria-label="CashAuto — domů">${LOGO_IMG}</a>
-            <p class="mt-3" style="max-width:320px"><strong>Provoz se nezastaví.</strong> CashAuto, AgroCash a TechCash — jedna rodina pro podnikatele. Dočasný výkup vozu, stroje či tahače se zpětným odkupem.</p>
+            <p class="mt-3" style="max-width:320px"><strong>Provoz se nezastaví.</strong> CashAuto, AgroCash a TechCash — jedna rodina pro podnikatele. Výkup vozu, stroje či tahače se zpětným odkupem.</p>
             <span class="pill mt-3">${I.shield} Rychle · Férově · Přehledně</span>
           </div>
           <div>
@@ -225,13 +223,10 @@
           <div>
             <h4>Společnost</h4>
             <ul class="footer-links">
-              <li><a href="/compliance.html">Férovost &amp; compliance</a></li>
+              <li><a href="/kontakt.html">Kontakt a údaje o provozovateli</a></li>
+              <li><a href="/ochrana-osobnich-udaju.html">Ochrana osobních údajů</a></li>
               <li><a href="/portal.html">Klientská zóna</a></li>
             </ul>
-          </div>
-          <div>
-            <h4>Rádce pro podnikatele</h4>
-            <ul class="footer-links">${guide}<li><a href="/blog/"><strong>Všechny články →</strong></a></li></ul>
           </div>
           <div>
             <h4>Podpora</h4>
@@ -245,9 +240,9 @@
           </div>
         </div>
         <div class="footer-bottom">
-          <span><strong>Povinné informace:</strong> Službu CashAuto provozuje Habitanti mining s.r.o. · IČO 09828524 · DIČ CZ09828524 · Sídlo a adresa pro doručování: Kaprova 42/14, Staré Město, 110&nbsp;00 Praha&nbsp;1 · zapsaná v obchodním rejstříku vedeném Městským soudem v Praze, oddíl C, vložka 343120 · Tel.: <a href="tel:${PHONE.tel}">+420 ${PHONE.label}</a> · E-mail: <a href="mailto:info@cashauto.cz">info@cashauto.cz</a> · <a href="/compliance.html#povinne-informace">Povinné informace, kontaktní údaje a vaše práva</a></span>
+          <span><strong>Povinné informace:</strong> Službu CashAuto provozuje Habitanti mining s.r.o. · IČO 09828524 · DIČ CZ09828524 · Sídlo a adresa pro doručování: Kaprova 42/14, Staré Město, 110&nbsp;00 Praha&nbsp;1 · zapsaná v obchodním rejstříku vedeném Městským soudem v Praze, oddíl C, vložka 343120 · Tel.: <a href="tel:${PHONE.tel}">+420 ${PHONE.label}</a> · E-mail: <a href="mailto:info@cashauto.cz">info@cashauto.cz</a> · <a href="/kontakt.html#povinne-informace">Kontakt a údaje o provozovateli</a> · <a href="/ochrana-osobnich-udaju.html">Ochrana osobních údajů</a></span>
           <span>Pozor! Tato služba není zdarma — za rezervaci možnosti zpětného odkupu platíte měsíční poplatek.</span>
-          <span>© 2026 Habitanti mining s.r.o. — CashAuto, AgroCash a TechCash. Informace na webu nejsou závaznou nabídkou ani právním poradenstvím; podmínky vždy stanoví smlouva. Služba je určena výhradně podnikatelům a firmám — spotřebitelům ji neposkytujeme.</span>
+          <span>© 2026 Habitanti mining s.r.o. — CashAuto, AgroCash a TechCash. Informace na webu nejsou závaznou nabídkou ani právním poradenstvím; podmínky vždy stanoví smlouva. Služba je určena výhradně podnikatelům a firmám s IČO.</span>
         </div>
       </div>
     </footer>`;

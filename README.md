@@ -3,11 +3,10 @@
 > **Peníze z auta. Jezdíte dál.**
 > Rychle. Férově. Přehledně. · **Výhradně pro podnikatele a firmy (IČO)**
 
-Klikací webový prototyp služby **„dočasný výkup vozu se zpětným odkupem"** pro podnikatele:
-vůz, stroj nebo tahač od OSVČ či firmy dočasně **vykoupíme**, podnikatel ho **dál používá pro podnikání**
+Klikací webový prototyp služby **„výkup vozu se zpětným odkupem"** pro podnikatele:
+vůz, stroj nebo tahač od OSVČ či firmy **vykoupíme**, podnikatel ho **dál používá pro podnikání**
 jako provozovatel podle smlouvy a má **předem sjednanou možnost zpětného odkupu**. Za rezervaci této
-možnosti a správu smlouvy platí **měsíční rezervační poplatek**. **Není to úvěr ani půjčka** — žádné RPSN,
-úroky ani splátky; vše je v Kč a předem. **Spotřebitelům se služba neposkytuje.**
+možnosti a správu smlouvy platí **měsíční rezervační poplatek**. Vše je v Kč a předem. **Služba je určena výhradně podnikatelům a firmám s IČO.**
 
 ## Živě
 **https://cashauto.cz** (custom doména, HTTPS) · záloha: https://majkpowa.github.io/autokapital/
@@ -24,11 +23,10 @@ předpoklady prototypu, ne závazná nabídka. Ukázka: vůz 300 000 Kč → vý
 (36 000 Kč za 3 měsíce) → cena zpětného odkupu 210 000 Kč.
 
 ## Co prototyp obsahuje
-- **Landing pages** — `index.html` (výběr řady, 3 + 7 kroků, srovnání „prodat / čekat / dočasný výkup", kalkulačka, námitky, rádce, FAQ), `agrocash.html` (sezónní osa, use-cases, typy strojů, dotace), `techcash.html` (osa splatnosti faktur, flotila, mezinárodní provoz)
+- **Landing pages** — `index.html` (výběr řady, 3 + 7 kroků, srovnání „prodat / čekat / výkup se zpětným odkupem", kalkulačka, námitky, FAQ), `agrocash.html` (sezónní osa, use-cases, typy strojů, dotace), `techcash.html` (osa splatnosti faktur, flotila, mezinárodní provoz)
 - **Žádost** (`zadost.html`) — kvalifikační brána „Podnikáte na IČO?", reverzní lead-gate (nabídka před kontaktem), IČO s ověřením v ARES; `?typ=agro|tech` přepíná typy strojů, motohodiny a texty
-- **Rádce** (`blog/`) — 11 článků pro podnikatele (průvodce, ceny, cash flow, prodej vs. výkup, oceňování, AgroCash, TechCash, daně, Euro 7, spotřebitelský úvěr a insolvence odběratele) s JSON-LD Article, TOC a souvisejícími články
-- **Klientská zóna** (`portal.html`), **Admin** (`admin.html`, 7fázová pipeline, channel report, segmentace, compliance checklist), **Aftersales** (`aftersales.html`) — demo portály (noindex)
-- **Férovost & compliance** (`compliance.html`), **Roadmapa** (`faze2.html`), **Prezentace** (`prezentace.html`)
+- **Klientská zóna** (`portal.html`), **Admin** (`admin.html`, 7fázová pipeline, channel report, segmentace, kontrolní seznam případu), **Aftersales** (`aftersales.html`) — demo portály (noindex)
+- **Kontakt a údaje o provozovateli** (`kontakt.html`), **Zásady zpracování osobních údajů** (`ochrana-osobnich-udaju.html`), **Roadmapa** (`faze2.html`), **Prezentace** (`prezentace.html`)
 
 ## Design (v6 — „Signál“, mobile-first)
 Barva reflexní vesty a jízdních pruhů — svět řemeslníků, dopravců a zemědělců. Motivem je dvojité lomítko `//` z loga
@@ -60,14 +58,13 @@ Canonical, Open Graph, JSON-LD (Organization, WebSite, Service, FAQPage, Article
 ```bash
 node tools/check-links.js    # interní odkazy, kotvy, assety, sitemap, JS literály
 node tools/check-seo.js      # title/description, canonical, OG, h1, JSON-LD vs. obsah, sitemap
-node tools/check-terms.js    # terminologie & compliance (--strict = jen tvrdá porušení)
 python tools/apply-pictograms.py --check   # piktogramy v HTML odpovídají sadě v shell.js
 ```
 Pravidla pro texty a články: `tools/ARTICLE-BRIEF.md`, šablona článku `tools/article-template.html`.
 
 ## Technologie
 Statický web — HTML5 + CSS + vanilla JS (`assets/js/data.js`, `shell.js`, `app.js`). Bez build kroku.
-Fotky v `assets/img/`, starší zdrojové podklady v `Public/` (web je už nepoužívá). Odkazy v hlavičce/patičce jsou root-absolutní (kvůli `/blog/`).
+Fotky v `assets/img/`, starší zdrojové podklady v `Public/` (web je už nepoužívá). Odkazy v hlavičce/patičce jsou root-absolutní.
 
 ## Lokální spuštění
 ```bash

@@ -12,15 +12,15 @@
   if (!board || !AK.pipeline) return;
 
   var STORE = "ak_pipeline_v4";
-  var SHORT = { lead: "Lead", call: "Call", scoring: "Scoring", technik: "Technik", approval: "Schválení", insurance: "Pojištění", done: "Hotovo" };
+  var SHORT = { lead: "Lead", call: "Call", scoring: "Posouzení", technik: "Technik", approval: "Schválení", insurance: "Pojištění", done: "Hotovo" };
   // Co je v dané fázi na řadě — odpovídá tabulce „Automatizované workflow“ na Přehledu.
   var NEXT = {
     lead: "Systém případ založil sám. Na řadě je první telefonát s klientem.",
     call: "Ověřte údaje ze žádosti telefonátem (skript je předvyplněný).",
     scoring: "Systém navrhl výkupní cenu. Schvalte rozmezí.",
     technik: "Technik zkontroluje stav vozu podle checklistu v aplikaci.",
-    approval: "Právní revize smluv a ceníku, kontrola KYC/AML.",
-    insurance: "Zkontrolujte pojistitelnost a převod pojištění.",
+    approval: "Připravte smluvní dokumentaci a proveďte identifikaci a kontrolu klienta.",
+    insurance: "Klient dokládá pojištění; poskytněte součinnost při převodu.",
     done: "Přepis a podpis jsou hotové. Výplata prochází dvojím schválením."
   };
   var RISK = { low: "nízké", med: "střední", high: "vysoké" };
