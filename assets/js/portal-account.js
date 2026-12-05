@@ -26,11 +26,11 @@
   var STAGES = [
     ["lead", "Žádost přijata", "Ozveme se vám telefonicky a ověříme údaje ze žádosti."],
     ["call", "Ověření po telefonu", "Po telefonátu připravíme orientační nabídku v korunách."],
-    ["scoring", "Orientační nabídka", "Domluvíme prohlídku technikem přímo u vás."],
+    ["scoring", "Orientační nabídka", "Domluvíme prohlídku technikem přímo u vás. Cena je orientační; konečnou cenu stanovíme po posouzení vozu."],
     ["technik", "Prohlídka technikem", "Po prohlídce potvrdíme čísla a připravíme smlouvy."],
     ["approval", "Smlouvy", "Smlouvy vám pošleme k prostudování a podpisu."],
-    ["insurance", "Pojištění", "Vyřizujeme převod pojištění, aby navazovalo bez přerušení."],
-    ["done", "Podepsáno", "Výkupní cenu odesíláme na váš účet, zpravidla do 24 hodin od podpisu."]
+    ["insurance", "Pojištění", "Převod pojištění zařizujeme za vaší součinnosti, aby navazovalo bez přerušení."],
+    ["done", "Podepsáno", "Výkupní cenu odesíláme na váš účet již do 72 hodin."]
   ];
   function goto(target) { var l = document.querySelector('.side-link[data-target="' + target + '"]'); if (l) l.click(); }
   var quick = function (items) {
@@ -63,7 +63,7 @@
   function renderOwn(s) {
     home.innerHTML = hello(s) + '<div class="ch-case" aria-busy="true"><span class="ch-next">Načítám vaše žádosti…</span></div>';
     B.listCases().then(function (cases) {
-      var actions = quick([{ href: "zadost.html", t: "Nová žádost", ico: I.plus }, { go: "podpora", t: "Napsat nám", ico: I.chat }, { href: tel, t: "Zavolat", ico: I.call }, { go: "profil", t: "Můj profil", ico: I.user }, { href: "index.html#kalkulacka", t: "Kalkulačka", ico: I.pay }, { href: "compliance.html", t: "Jak to funguje", ico: I.doc }]);
+      var actions = quick([{ href: "zadost.html", t: "Nová žádost", ico: I.plus }, { go: "podpora", t: "Napsat nám", ico: I.chat }, { href: tel, t: "Zavolat", ico: I.call }, { go: "profil", t: "Můj profil", ico: I.user }, { href: "index.html#kalkulacka", t: "Kalkulačka", ico: I.pay }, { href: "index.html#jak-to-funguje", t: "Jak to funguje", ico: I.doc }]);
       home.innerHTML = hello(s) + (cases.length ? cases.map(caseCard).join("")
         : '<div class="ch-empty"><h3>Zatím u nás nemáte žádnou žádost</h3><p>Spočítejte si orientační nabídku a pošlete nezávaznou žádost. Uvidíte zde pak její průběh krok za krokem.</p><a class="btn btn-primary" href="zadost.html">Podat žádost</a></div>') + actions +
         (B.live ? "" : '<p class="ch-demo"><strong>Ukázkový režim.</strong> Účet i žádosti jsou uložené jen v tomto prohlížeči.</p>');

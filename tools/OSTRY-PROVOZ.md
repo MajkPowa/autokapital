@@ -74,7 +74,7 @@ Videomanuál k administraci je na `manual.html` (odkaz je i v nabídce administr
 
 ## Než pustíte reklamu
 
-- [ ] Právník schválil smluvní vzory v administraci a texty webu (dočasný výkup jen pro podnikatele).
+- [ ] Texty webu odpovídají právnímu posouzení a smluvní dokumentaci; znění smluv dodává advokát (v administraci nejsou).
 - [ ] Skutečné telefonní číslo a e-mail místo `800 123 456` a `info@cashauto.cz` (pokud neplatí).
 - [ ] Zásady zpracování osobních údajů a souhlasy (formulář žádosti, registrace, cookies / měřicí kódy).
 - [ ] Zpracovatelská smlouva se Supabase (DPA) a záznam o zpracování.

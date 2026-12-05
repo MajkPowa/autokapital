@@ -20,7 +20,7 @@
       line: line, name: name, contact: name, ico: val("c_ico").replace(/\D/g, "").slice(0, 8), phone: val("c_phone").slice(0, 30), email: val("c_email").toLowerCase().slice(0, 160),
       car: (label || (line === "agro" ? "Stroj" : "Vozidlo")).slice(0, 80), year: Number(o.year) || "", km: Number(o.mileage) || "",
       market: Number(o.marketValue) || 0, vykup: Number(o.vykup) || 0, fee: Number(o.fee) || 0, term: Number(o.months) || 3,
-      segment: "žádost", channel: "Web — žádost", risk: "low", purpose: val("c_purpose").slice(0, 40), condition: String(o.condition || "").slice(0, 20),
+      segment: "žádost", channel: "Web — žádost", risk: "low", purpose: val("c_purpose").slice(0, 40), businessAsset: !!(document.getElementById("c_agree") || {}).checked, condition: String(o.condition || "").slice(0, 20),
       created: new Date().toISOString()
     };
   }

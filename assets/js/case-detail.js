@@ -2,12 +2,12 @@
    CashAuto — detail případu v CRM pipeline (admin.html)
    Záložky: Přehled · Údaje · Smlouvy · E-maily · Aktivita.
    - Údaje se dají upravovat a ukládají se k případu (v tomto prohlížeči).
-   - Smlouvy se plní ze šablon údaji případu; náhled, tisk / PDF, stažení pro Word, stavy.
-     Texty šablon jsou VZORY — před ostrým použitím je musí schválit právník.
+   - Smlouvy: podklady s údaji případu (strany, předmět, částky); náhled, tisk / PDF, stažení pro Word, stavy.
+     Znění smluv v administraci není — dodává je advokát a klient je dostává mimo web.
    - E-maily ze šablon: náhled, úprava, otevření v poštovním programu (mailto), kopírování.
      Administrace sama e-maily neodesílá (není napojená na e-mailovou službu).
    - Automatizace: při přesunu do fáze se e-mail sám připraví do fronty a ve fázi Schválení
-     se vygeneruje balík smluv.
+     se připraví podklady pro smluvní dokumentaci.
    Vyžaduje kanban.js (window.AKkanban) a admin-line.js (window.AKline).
    ========================================================================= */
 (function () {
@@ -58,16 +58,18 @@
 
   // ---------- kontrolní seznam fáze ----------
   var CHECKS = {
-    lead: ["IČO ověřeno v ARES", "Žádost je úplná (předmět výkupu, kontakt)"],
-    call: ["Údaje ze žádosti ověřeny telefonátem", "Klient potvrdil, že jedná jako podnikatel", "Domluven další postup"],
+    lead: ["IČO ověřeno v ARES", "Žádost je úplná (předmět výkupu, kontakt, účel)"],
+    call: ["Údaje ze žádosti ověřeny telefonátem", "Klient potvrdil, že jedná jako podnikatel", "Předmět výkupu je v obchodním majetku", "Domluven další postup"],
     scoring: ["Zkontrolován navržený výpočet", "Schváleno rozmezí výkupní ceny"],
     technik: ["Domluven termín prohlídky", "Stav zkontrolován podle checklistu", "Ověřeny doklady a vlastnictví", "Doplněny identifikační údaje (VIN / výrobní číslo)"],
-    approval: ["Smlouvy a ceník vygenerovány", "Právní revize", "Kontrola KYC/AML", "Odesláno klientovi k podpisu"],
-    insurance: ["Ověřena pojistitelnost", "Zadán převod pojištění"],
+    approval: ["Podklady pro smluvní dokumentaci připraveny", "Identifikace a kontrola klienta provedena", "Zařazení v obchodním majetku doloženo", "Dokumentace odeslána klientovi s předstihem"],
+    insurance: ["Klient doložil pojištění", "Poskytnuta součinnost při převodu pojištění"],
     done: ["Smlouvy podepsány", "Přepis v registru", "Výplata schválena dvěma osobami"]
   };
 
-  // ---------- šablony smluv (VZORY k právní revizi) ----------
+  // ---------- smluvní dokumentace: podklady s údaji případu ----------
+  // Znění smluv tu záměrně není: dodává je advokát a klient je dostává mimo web. Administrace připraví
+  // jen podklad (strany, předmět, částky), ze kterého se dokument vyhotoví.
   function ctx(it) {
     var L = lineOf(it), N = L.noun, m = market(it);
     return { it: it, L: L, N: N, id: it.id, klient: clientName(it), kontakt: it.contact || clientName(it), ico: it.ico || "[doplňte IČO]", sidlo: it.city || "[doplňte sídlo]",
@@ -77,64 +79,51 @@
   }
   var sec = function (h, ps) { return "<h3>" + esc(h) + "</h3>" + ps.map(function (p) { return "<p>" + p + "</p>"; }).join(""); };
   var party = function (role, c, isOp) {
-    return isOp ? "<strong>" + esc(OP.name) + "</strong>, IČO " + esc(OP.ico) + ", DIČ " + esc(OP.dic) + ", se sídlem " + esc(OP.seat) + ", " + esc(OP.reg) + " (dále jen „" + role + "“)"
-                : "<strong>" + esc(c.klient) + "</strong>, " + c.forma + ", IČO " + esc(c.ico) + ", se sídlem / místem podnikání " + esc(c.sidlo) + " (dále jen „" + role + "“)";
+    return isOp ? "<strong>" + esc(OP.name) + "</strong>, IČO " + esc(OP.ico) + ", DIČ " + esc(OP.dic) + ", se sídlem " + esc(OP.seat) + ", " + esc(OP.reg) + " (" + role + ")"
+                : "<strong>" + esc(c.klient) + "</strong>, " + c.forma + ", IČO " + esc(c.ico) + ", se sídlem / místem podnikání " + esc(c.sidlo) + " (" + role + ")";
   };
   var subject = function (c) {
     return esc(c.vuz) + ", rok výroby " + esc(c.rok) + ", " + esc(c.L.vin) + " " + esc(c.vin) + (c.L.plate ? ", " + esc(c.L.plate) + " " + esc(c.spz) : "") + ", " + esc(c.L.km.toLowerCase()) + " " + esc(c.km);
   };
   var signs = function (a, b) { return '<div class="signs"><div><span></span>' + esc(a) + '</div><div><span></span>' + esc(b) + "</div></div>"; };
+  var rows = function (head, list) { return "<table><tr><th>" + head + "</th><th>Hodnota</th></tr>" + list.map(function (r) { return "<tr><td>" + r[0] + "</td><td>" + r[1] + "</td></tr>"; }).join("") + "</table>"; };
+  var NOTE = "<p>Podklad obsahuje jen údaje případu. Dokument se vyhotoví ze znění, které dodává advokát.</p>";
+  var basis = function (c, roleClient, roleOp, list) {
+    return sec("Smluvní strany", [party(roleClient, c), party(roleOp, c, 1)]) + sec("Předmět", [subject(c) + "."]) + rows("Údaj pro dokument", list) + NOTE;
+  };
+  var handover = function (c, from, to) {
+    return sec("Předmět", [subject(c) + "."]) + sec("Předávající / přebírající", [esc(from) + " → " + esc(to)]) +
+      "<table><tr><th>Předáno</th><th>Ano / počet</th></tr><tr><td>Technický průkaz (velký)</td><td></td></tr><tr><td>Osvědčení o registraci (malý TP)</td><td></td></tr><tr><td>Klíče</td><td></td></tr><tr><td>Servisní dokumentace</td><td></td></tr></table>" +
+      sec("Stav při předání", ["[popis stavu, zjištěné vady, fotodokumentace]"]) + sec("Místo a datum", ["[místo], " + c.datum]) + signs("Předávající", "Přebírající");
+  };
   var DOCS = [
     { key: "kupni", name: function (c) { return "Kupní smlouva na " + c.N.a; }, need: ["ico", "city", "year", "vin", "km"], sign: 1, body: function (c) {
-      return sec("1. Smluvní strany", [party("prodávající", c), party("kupující", c, 1)]) +
-        sec("2. Předmět koupě", ["Prodávající prodává kupujícímu " + c.N.a + ": " + subject(c) + " (dále jen „" + c.N.n + "“)."]) +
-        sec("3. Kupní cena", ["Kupní (výkupní) cena činí <strong>" + c.vykup + "</strong>. Kupující ji uhradí bezhotovostně na účet prodávajícího, zpravidla do 24 hodin od podpisu této smlouvy a předání dokladů."]) +
-        sec("4. Prohlášení prodávajícího", ["Prodávající prohlašuje, že je výlučným vlastníkem " + c.N.g + ", že " + c.N.n + " není zatížen" + (c.N.n === "stroj" ? "" : "o") + " právy třetích osob (leasing, zástavní právo, exekuce) a že smlouvu uzavírá jako podnikatel v souvislosti se svou podnikatelskou činností."]) +
-        sec("5. Přechod vlastnictví a užívání", ["Vlastnické právo přechází na kupujícího úhradou kupní ceny. Prodávající zůstává provozovatelem a " + c.N.a + " dále užívá podle samostatné smlouvy o užívání."]) +
-        sec("6. Související smlouvy", ["Současně s touto smlouvou strany uzavírají smlouvu o užívání a smlouvu o zpětném odkupu; cena zpětného odkupu činí " + c.odkup + "."]) +
-        sec("7. Závěrečná ustanovení", ["Smlouva je vyhotovena ve dvou stejnopisech a nabývá účinnosti dnem podpisu oběma stranami."]) + signs("Prodávající", "Kupující");
+      return basis(c, "prodávající", "kupující", [["Výkupní (kupní) cena", "<strong>" + c.vykup + "</strong>"], ["Odhadní hodnota", c.hodnota], ["Zařazení v obchodním majetku prodávajícího", "potvrzeno klientem"]]);
     } },
-    { key: "uzivani", name: function (c) { return "Smlouva o užívání " + c.N.g; }, need: ["ico", "city", "vin"], sign: 1, body: function (c) {
-      return sec("1. Smluvní strany", [party("vlastník", c, 1), party("uživatel", c)]) +
-        sec("2. Předmět užívání", ["Vlastník přenechává uživateli k užívání " + c.N.a + ": " + subject(c) + "."]) +
-        sec("3. Účel", ["Uživatel smí " + c.N.a + " užívat výhradně pro svou podnikatelskou činnost. Zůstává zapsán jako provozovatel."]) +
-        sec("4. Povinnosti uživatele", ["Uživatel udržuje " + c.N.a + " v řádném technickém stavu, hradí běžný provoz a údržbu, dodržuje termíny technických prohlídek a udržuje sjednané pojištění.", "Bez souhlasu vlastníka " + c.N.a + " nepřenechá třetí osobě ani jej nezatíží."]) +
-        sec("5. Doba užívání", ["Smlouva se uzavírá na dobu trvání rezervace zpětného odkupu, tj. na " + c.doba + ", a končí nejpozději realizací zpětného odkupu nebo zánikem práva na něj."]) +
-        sec("6. Úhrady", ["Úhrady spojené s rezervací upravuje smlouva o zpětném odkupu a ceník rezervačního poplatku."]) + signs("Vlastník", "Uživatel");
+    { key: "protokol", name: function () { return "Předávací protokol ke kupní smlouvě"; }, need: ["vin", "km"], sign: 1, body: function (c) {
+      return handover(c, c.klient + " (IČO " + c.ico + ")", OP.name);
     } },
-    { key: "odkup", name: function () { return "Smlouva o zpětném odkupu (opce)"; }, need: ["ico", "city", "vin"], sign: 1, body: function (c) {
-      return sec("1. Smluvní strany", [party("vlastník", c, 1), party("oprávněný", c)]) +
-        sec("2. Právo zpětného odkupu", ["Oprávněný má právo koupit zpět " + c.N.a + " (" + subject(c) + ") za cenu zpětného odkupu <strong>" + c.odkup + "</strong>."]) +
-        sec("3. Doba rezervace", ["Právo trvá " + c.doba + " od podpisu. Oprávněný je může uplatnit kdykoliv dříve, bez sankce."]) +
-        sec("4. Rezervační poplatek", ["Za rezervaci práva zpětného odkupu hradí oprávněný měsíční rezervační poplatek <strong>" + c.poplatek + "</strong> (" + c.sazba + " z odhadní hodnoty " + c.hodnota + "). Splatnost: [doplní se dle platebního kalendáře]."]) +
-        sec("5. Zánik práva", ["Neuhradí-li oprávněný rezervační poplatek ani v dodatečné lhůtě [lhůta dle právní revize], právo zpětného odkupu zaniká. Vlastník oprávněného na blížící se splatnost předem upozorní."]) +
-        sec("6. Realizace odkupu", ["Uhrazením ceny zpětného odkupu přechází vlastnické právo zpět na oprávněného; vlastník poskytne součinnost při zápisu změny v registru."]) + signs("Vlastník", "Oprávněný");
+    { key: "uzivani", name: function () { return "Smlouva o výpůjčce"; }, need: ["ico", "city", "vin"], sign: 1, body: function (c) {
+      return basis(c, "vypůjčitel", "půjčitel", [["Účel užívání", "podnikatelská činnost vypůjčitele"], ["Jednorázový poplatek za přepis", "jen u vozidel a strojů zapisovaných do registru"], ["Pojištění", "sjednává vypůjčitel"]]);
     } },
-    { key: "cenik", name: function () { return "Ceník rezervačního poplatku"; }, need: [], body: function (c) {
+    { key: "protokol2", name: function () { return "Předávací protokol k výpůjčce"; }, need: ["vin", "km"], sign: 1, body: function (c) {
+      return handover(c, OP.name, c.klient + " (IČO " + c.ico + ")");
+    } },
+    { key: "odkup", name: function () { return "Smlouva o právu zpětné koupě"; }, need: ["ico", "city", "vin"], sign: 1, body: function (c) {
+      return basis(c, "oprávněný", "vlastník", [["Cena zpětné koupě", "<strong>" + c.odkup + "</strong>"], ["Měsíční rezervační poplatek", "<strong>" + c.poplatek + "</strong> (" + c.sazba + " z odhadní hodnoty " + c.hodnota + ")"], ["Zvolená doba rezervace", c.doba]]);
+    } },
+    { key: "cenik", name: function () { return "Informační dokument pro klienta"; }, need: [], body: function (c) {
       return "<p>Případ " + esc(c.id) + " · " + esc(c.klient) + " · " + esc(c.vuz) + "</p>" +
-        "<table><tr><th>Položka</th><th>Částka</th></tr><tr><td>Odhadní hodnota</td><td>" + c.hodnota + "</td></tr><tr><td>Výkupní cena (" + c.podil + " z odhadní hodnoty)</td><td>" + c.vykup + "</td></tr>" +
-        "<tr><td>Měsíční rezervační poplatek (" + c.sazba + " z odhadní hodnoty)</td><td>" + c.poplatek + "</td></tr><tr><td>Poplatek za celou dobu rezervace (" + c.doba + ")</td><td>" + czk(c.it.fee * term(c.it)) + "</td></tr>" +
-        "<tr><td>Cena zpětného odkupu</td><td>" + c.odkup + "</td></tr></table>" +
-        "<p>Další poplatky: [doplní se dle platného ceníku]. Služba není zdarma — za rezervaci možnosti zpětného odkupu platíte měsíční poplatek.</p>";
-    } },
-    { key: "info", name: function () { return "Informační dokument pro klienta"; }, need: [], body: function (c) {
-      return sec("Co uzavíráte", ["Dočasný výkup se zpětným odkupem: " + c.N.a + " " + esc(c.vuz) + " od vás koupíme a vy jej dál užíváte pro své podnikání. Není to úvěr ani půjčka."]) +
-        sec("Tři čísla předem", ["Výkupní cena: <strong>" + c.vykup + "</strong><br>Měsíční rezervační poplatek: <strong>" + c.poplatek + "</strong><br>Cena zpětného odkupu: <strong>" + c.odkup + "</strong><br>Doba rezervace: " + c.doba]) +
-        sec("Kdo je vlastník", ["Po výkupu je vlastníkem " + esc(OP.name) + " (provozovatel služby " + esc(OP.brand) + "). Vy zůstáváte provozovatelem."]) +
-        sec("Na co si dát pozor", ["Služba není zdarma. Když rezervační poplatek neuhradíte, právo zpětného odkupu podle smlouvy zaniká. Pokud víte, že se platba zpozdí, ozvěte se nám předem.", "Služba je určena výhradně podnikatelům a firmám s IČO."]) +
-        sec("Kontakt", [esc(OP.name) + " · " + esc(OP.seat) + " · " + esc(OP.email) + " · " + esc(OP.phone)]);
-    } },
-    { key: "protokol", name: function () { return "Předávací protokol"; }, need: ["vin", "km"], sign: 1, body: function (c) {
-      return sec("Předmět", [subject(c) + "."]) + sec("Předávající / přebírající", [esc(c.klient) + " (IČO " + esc(c.ico) + ") · " + esc(OP.name)]) +
-        "<table><tr><th>Předáno</th><th>Ano / počet</th></tr><tr><td>Technický průkaz (velký)</td><td></td></tr><tr><td>Osvědčení o registraci (malý TP)</td><td></td></tr><tr><td>Klíče</td><td></td></tr><tr><td>Servisní dokumentace</td><td></td></tr></table>" +
-        sec("Stav při předání", ["[popis stavu, zjištěné vady, fotodokumentace]"]) + sec("Místo a datum", ["[místo], " + c.datum]) + signs("Předávající", "Přebírající");
+        rows("Položka", [["Odhadní hodnota", c.hodnota], ["Výkupní cena (" + c.podil + " z odhadní hodnoty)", c.vykup], ["Měsíční rezervační poplatek (" + c.sazba + " z odhadní hodnoty)", c.poplatek],
+          ["Rezervační poplatky za zvolenou dobu (" + c.doba + ")", czk(c.it.fee * term(c.it))], ["Jednorázový poplatek za přepis", "jen u vozidel a strojů zapisovaných do registru"], ["Cena zpětného odkupu", c.odkup]]) +
+        "<p>Služba není zdarma — za rezervaci možnosti zpětného odkupu platíte měsíční poplatek. Pojištění a provoz hradí klient stejně jako dosud.</p>";
     } }
   ];
   var docByKey = function (k) { return DOCS.filter(function (d) { return d.key === k; })[0]; };
-  var DSTAT = { none: "Nevygenerováno", ready: "Vygenerováno", sent: "Odesláno klientovi", signed: "Podepsáno" };
+  var DSTAT = { none: "Nepřipraveno", ready: "Připraveno", sent: "Odesláno klientovi", signed: "Podepsáno" };
   function docHTML(it, key) {
     var d = docByKey(key), c = ctx(it);
-    return '<article class="paper"><p class="paper-flag">Vzor vygenerovaný ze šablony · před použitím nutná právní revize</p><h2>' + esc(d.name(c)) + "</h2>" +
+    return '<article class="paper"><p class="paper-flag">Podklad s údaji případu · znění dokumentu dodává advokát</p><h2>' + esc(d.name(c)) + "</h2>" +
       '<p class="paper-meta">Případ ' + esc(it.id) + " · " + esc(lineOf(it).label) + " · " + c.datum + "</p>" + d.body(c) + "</article>";
   }
   var PAPER_CSS = "body{font:15px/1.55 Georgia,'Times New Roman',serif;color:#111;margin:0;padding:32px 40px;max-width:820px}h2{font:700 22px/1.2 Arial,sans-serif;margin:0 0 4px}h3{font:700 14px/1.3 Arial,sans-serif;margin:18px 0 4px}p{margin:0 0 8px}" +
@@ -158,28 +147,28 @@
   var SIGN = "\n\nS pozdravem\n{{znacka}} — {{rada}}\n{{provozovatel}} · {{web}}";
   var TPL = [
     { key: "prijeti", stage: "lead", name: "Potvrzení přijetí žádosti", subject: "Vaši žádost {{id}} jsme přijali",
-      body: "Dobrý den,\n\nděkujeme za žádost o dočasný výkup se zpětným odkupem ({{predmet}}: {{vuz}}). Evidujeme ji pod číslem {{id}}.\n\nCo bude dál:\n1. Ozveme se vám telefonicky a ověříme údaje ze žádosti.\n2. Připravíme orientační nabídku — výkupní cenu, měsíční rezervační poplatek a cenu zpětného odkupu, vše v korunách.\n3. Technik si {{predmet}} prohlédne přímo u vás.\n\nSlužba je určena výhradně podnikatelům a firmám s IČO." + SIGN },
+      body: "Dobrý den,\n\nděkujeme za žádost o výkup se zpětným odkupem ({{predmet}}: {{vuz}}). Evidujeme ji pod číslem {{id}}.\n\nCo bude dál:\n1. Ozveme se vám telefonicky a ověříme údaje ze žádosti.\n2. Připravíme orientační nabídku — výkupní cenu, měsíční rezervační poplatek a cenu zpětného odkupu, vše v korunách.\n3. Technik si {{predmet}} prohlédne přímo u vás.\n\nSlužba je určena výhradně podnikatelům a firmám s IČO." + SIGN },
     { key: "call", stage: "call", name: "Domluva telefonátu", subject: "Krátký telefonát k žádosti {{id}}",
       body: "Dobrý den,\n\nrádi bychom s vámi telefonicky ověřili údaje ze žádosti {{id}} ({{vuz}}). Napište nám prosím, kdy se vám to hodí, nebo zavolejte na {{telefon_firmy}}." + SIGN },
     { key: "nabidka", stage: "scoring", name: "Orientační nabídka", subject: "Orientační nabídka k žádosti {{id}} — {{vuz}}",
-      body: "Dobrý den,\n\nna základě údajů ze žádosti jsme připravili orientační nabídku:\n\nOdhad hodnoty: {{hodnota}}\nVýkupní cena: {{vykup}}\nMěsíční rezervační poplatek: {{poplatek}}\nCena zpětného odkupu: {{odkup}}\nDoba rezervace: {{doba}}\n\nJde o orientační výpočet, ne o závaznou nabídku. Konečná čísla potvrdíme po prohlídce technikem a ověření dokladů. Služba není zdarma — za rezervaci možnosti zpětného odkupu platíte měsíční poplatek. {{predmet_velke}} po celou dobu dál používáte pro své podnikání." + SIGN },
+      body: "Dobrý den,\n\nna základě údajů ze žádosti jsme připravili orientační nabídku:\n\nOdhad hodnoty: {{hodnota}}\nVýkupní cena: {{vykup}}\nMěsíční rezervační poplatek: {{poplatek}}\nCena zpětného odkupu: {{odkup}}\nDoba rezervace: {{doba}}\n\nCena je orientační; konečnou cenu stanovíme po prohlídce technikem a ověření dokladů. Služba není zdarma — za rezervaci možnosti zpětného odkupu platíte měsíční poplatek; u vozidel a strojů zapisovaných do registru také jednorázový poplatek za přepis. {{predmet_velke}} dál užíváte pro své podnikání podle smlouvy o výpůjčce." + SIGN },
     { key: "technik", stage: "technik", name: "Termín prohlídky technikem", subject: "Prohlídka technikem — domluva termínu ({{id}})",
       body: "Dobrý den,\n\ndalším krokem je prohlídka technikem ({{vuz}}). Technik přijede za vámi. Připravte si prosím technický průkaz, doklad totožnosti a servisní historii, pokud ji máte.\n\nNavrhněte nám prosím dva termíny, které se vám hodí." + SIGN },
     { key: "smlouvy", stage: "approval", name: "Smlouvy k podpisu", subject: "Smlouvy k podpisu — {{id}}",
-      body: "Dobrý den,\n\nv příloze posíláme smluvní dokumentaci k dočasnému výkupu ({{vuz}}):\n{{dokumenty}}\n\nProjděte si ji prosím v klidu. Tři čísla, která ve smlouvách najdete:\nVýkupní cena: {{vykup}}\nMěsíční rezervační poplatek: {{poplatek}}\nCena zpětného odkupu: {{odkup}}\n\nPokud je cokoliv nejasné, ozvěte se — vše vysvětlíme ještě před podpisem." + SIGN },
+      body: "Dobrý den,\n\nv příloze posíláme smluvní dokumentaci k výkupu ({{vuz}}):\n{{dokumenty}}\n\nPosíláme ji s předstihem, abyste si ji mohli v klidu projít. Tři čísla, která ve smlouvách najdete:\nVýkupní cena: {{vykup}}\nMěsíční rezervační poplatek: {{poplatek}}\nCena zpětného odkupu: {{odkup}}\n\nPokud je cokoliv nejasné, ozvěte se — vše vysvětlíme ještě před podpisem." + SIGN },
     { key: "pojisteni", stage: "insurance", name: "Podklady k pojištění", subject: "Pojištění — {{vuz}} ({{id}})",
-      body: "Dobrý den,\n\npo výkupu se mění vlastník, vy zůstáváte provozovatelem. Aby pojištění navazovalo bez přerušení, potřebujeme od vás název pojišťovny a číslo stávající pojistné smlouvy. Převod vyřídíme administrativně za vás." + SIGN },
+      body: "Dobrý den,\n\npo výkupu se mění vlastník, vy zůstáváte provozovatelem. Aby pojištění navazovalo bez přerušení, potřebujeme od vás název pojišťovny a číslo stávající pojistné smlouvy. Převod pojištění zařídíme za vaší součinnosti." + SIGN },
     { key: "vyplata", stage: "done", name: "Podepsáno — co bude následovat", subject: "Smlouvy jsou podepsané — co bude následovat ({{id}})",
-      body: "Dobrý den,\n\nděkujeme za podpis. Výkupní cenu {{vykup}} odesíláme na váš firemní účet, zpravidla do 24 hodin od podpisu.\n\n{{predmet_velke}} dál používáte pro podnikání podle smlouvy o užívání. Měsíční rezervační poplatek {{poplatek}} drží možnost zpětného odkupu za {{odkup}}; odkoupit zpět můžete kdykoliv dříve.\n\nTermíny plateb uvidíte v klientské zóně." + SIGN },
+      body: "Dobrý den,\n\nděkujeme za podpis. Výkupní cenu {{vykup}} odesíláme na váš firemní účet již do 72 hodin.\n\n{{predmet_velke}} dál užíváte pro podnikání podle smlouvy o výpůjčce. Při řádném plnění smlouvy máte možnost koupit {{predmet}} zpět za {{odkup}}; možnost si držíte měsíčním rezervačním poplatkem {{poplatek}} a odkoupit zpět můžete kdykoliv dříve. Právo zaniká při neuhrazení dvou poplatků, při exekuci či insolvenci nebo při závažném porušení smluvních podmínek.\n\nTermíny plateb uvidíte v klientské zóně." + SIGN },
     { key: "pripominka", stage: "", name: "Připomínka poplatku", subject: "Připomínka: rezervační poplatek ({{id}})",
-      body: "Dobrý den,\n\npřipomínáme blížící se splatnost měsíčního rezervačního poplatku {{poplatek}} ({{vuz}}). Datum splatnosti: [doplňte].\n\nPokud víte, že se platba zpozdí, dejte nám prosím vědět předem — společně najdeme řešení." + SIGN }
+      body: "Dobrý den,\n\npřipomínáme blížící se termín úhrady měsíčního rezervačního poplatku {{poplatek}} ({{vuz}}). Termín: [doplňte].\n\nPokud očekáváte potíže s platbou, ozvěte se nám včas – termíny máte jasně uvedené ve smlouvě." + SIGN }
   ];
   var tplByKey = function (k) { return TPL.filter(function (t) { return t.key === k; })[0]; };
   var tplText = function (t) { var o = cfg.tpl[t.key]; return { subject: o && o.subject != null ? o.subject : t.subject, body: o && o.body != null ? o.body : t.body }; };
   var PLACE = ["id", "klient", "kontakt", "vuz", "predmet", "hodnota", "vykup", "poplatek", "odkup", "doba", "rada", "dokumenty", "telefon_firmy", "znacka", "provozovatel", "web"];
   function merge(text, it) {
     var c = ctx(it), cap = function (s) { return s.charAt(0).toUpperCase() + s.slice(1); };
-    var docs = DOCS.filter(function (d) { return (it.docs[d.key] || {}).s && it.docs[d.key].s !== "none"; }).map(function (d) { return "– " + d.name(c); }).join("\n") || "– [vygenerujte dokumenty v záložce Smlouvy]";
+    var docs = DOCS.filter(function (d) { return (it.docs[d.key] || {}).s && it.docs[d.key].s !== "none"; }).map(function (d) { return "– " + d.name(c); }).join("\n") || "– [připravte dokumenty v záložce Smlouvy]";
     var m = { id: it.id, klient: c.klient, kontakt: c.kontakt, vuz: it.car, predmet: c.N.n, predmet_velke: cap(c.N.n), hodnota: c.hodnota, vykup: c.vykup, poplatek: c.poplatek, odkup: c.odkup, doba: c.doba,
       rada: c.L.label, dokumenty: docs, telefon_firmy: OP.phone, znacka: OP.brand, provozovatel: OP.name, web: OP.web };
     return String(text).replace(/\{\{(\w+)\}\}/g, function (all, k) { return m[k] != null ? String(m[k]).replace(/\u00A0/g, " ") : "[" + k + "]"; });
@@ -187,10 +176,11 @@
 
   // ---------- výchozí stav případu ----------
   function ensure(it, stageIdx) {
-    if (it._cd) return;
-    it._cd = 1; it.docs = it.docs || {}; it.mails = it.mails || []; it.checks = it.checks || {}; it.activity = it.activity || [];
+    it.docs = it.docs || {};
     var s = stageIdx >= 6 ? "signed" : stageIdx === 5 ? "sent" : stageIdx === 4 ? "ready" : "none";
     DOCS.forEach(function (d) { if (!it.docs[d.key]) it.docs[d.key] = { s: s === "signed" && !d.sign ? "sent" : s }; });
+    if (it._cd) return;
+    it._cd = 1; it.mails = it.mails || []; it.checks = it.checks || {}; it.activity = it.activity || [];
     if (!it.activity.length) it.activity.push({ t: "ukázková data", k: "info", x: "Případ založen z kanálu " + it.channel });
   }
   function generate(it, key) { var d = it.docs[key]; if (d.s === "none") { d.s = "ready"; d.at = stamp(); return true; } return false; }
@@ -211,7 +201,7 @@
     if (t && cfg.auto[toKey] && queueMail(it, t.key, "automaticky")) { act(it, "mail", "Automatizace: e-mail „" + t.name + "“ připraven k odeslání"); notes.push("e-mail „" + t.name + "“ je připraven"); }
     if (toKey === "approval" && cfg.autoDocs) {
       var n = DOCS.filter(function (d) { return !missing(it, d.need).length && generate(it, d.key); }).length;
-      if (n) { act(it, "doc", "Automatizace: vygenerováno dokumentů: " + n); notes.push("vygenerováno dokumentů: " + n); }
+      if (n) { act(it, "doc", "Automatizace: připraveno podkladů: " + n); notes.push("připraveno podkladů: " + n); }
     }
     if (notes.length) setTimeout(function () { K.toast("Automatizace: " + notes.join(", ")); }, 700);
   });
@@ -262,11 +252,11 @@
 
   function tabSmlouvy(it) {
     var c = ctx(it), gen = DOCS.filter(function (d) { return it.docs[d.key].s !== "none"; }).length, sg = DOCS.filter(function (d) { return it.docs[d.key].s === "signed"; }).length;
-    return '<div class="sheet-sec"><div class="cd-note">' + K.ICO.info + "<span>Dokumenty se plní ze šablon údaji případu. Texty jsou <strong>vzory</strong> — před ostrým použitím je musí schválit právník.</span></div></div>" +
-      '<div class="sheet-sec"><div class="cd-bar"><span><strong>' + gen + "</strong> z " + DOCS.length + " vygenerováno · <strong>" + sg + "</strong> podepsáno</span><span class=\"cd-bar-a\">" + btn("btn-ghost", "doc-all", "Vygenerovat vše") + btn("btn-primary", "doc-send", "Odeslat balík klientovi") + "</span></div>" +
+    return '<div class="sheet-sec"><div class="cd-note">' + K.ICO.info + "<span>Administrace připraví <strong>podklady s údaji případu</strong>. Znění smluv dodává advokát; klient dostane veškerou dokumentaci s dostatečným předstihem.</span></div></div>" +
+      '<div class="sheet-sec"><div class="cd-bar"><span><strong>' + gen + "</strong> z " + DOCS.length + " připraveno · <strong>" + sg + "</strong> podepsáno</span><span class=\"cd-bar-a\">" + btn("btn-ghost", "doc-all", "Připravit vše") + btn("btn-primary", "doc-send", "Odeslat dokumentaci klientovi") + "</span></div>" +
       '<ul class="cd-docs">' + DOCS.map(function (d) {
         var st = it.docs[d.key], miss = missing(it, d.need);
-        var next = st.s === "none" ? btn("btn-primary", "doc-gen", "Vygenerovat", ' data-key="' + d.key + '"') : st.s === "ready" ? btn("btn-ghost", "doc-set", "Označit odeslané", ' data-key="' + d.key + '" data-s="sent"')
+        var next = st.s === "none" ? btn("btn-primary", "doc-gen", "Připravit", ' data-key="' + d.key + '"') : st.s === "ready" ? btn("btn-ghost", "doc-set", "Označit odeslané", ' data-key="' + d.key + '" data-s="sent"')
           : st.s === "sent" && d.sign ? btn("btn-ghost", "doc-set", "Označit podepsané", ' data-key="' + d.key + '" data-s="signed"') : "";
         return '<li class="cd-doc"><span class="doc-ico">' + ICON.doc + '</span><div class="cd-doc-m"><strong>' + esc(d.name(c)) + '</strong><span class="cd-st s-' + st.s + '">' + DSTAT[st.s] + (st.at ? " · " + esc(st.at) : "") + "</span>" +
           (miss.length ? '<span class="cd-miss">Chybí: ' + miss.map(function (x) { return esc(x.l); }).join(", ") + ' · <button type="button" class="cd-link" data-act="fill" data-k="' + miss[0].k + '">doplnit</button></span>' : "") +
@@ -277,7 +267,7 @@
     var d = docByKey(key), st = it.docs[key];
     return '<div class="cd-viewbar">' + btn("btn-ghost", "back", ICON.back + "Zpět na smlouvy") + '<span class="cd-st s-' + st.s + '">' + DSTAT[st.s] + "</span></div>" +
       '<div class="cd-viewbar cd-tools">' + btn("btn-primary", "doc-print", "Tisk / uložit PDF", ' data-key="' + key + '"') + btn("btn-ghost", "doc-dl", "Stáhnout pro Word", ' data-key="' + key + '"') +
-      (st.s === "none" ? btn("btn-ghost", "doc-gen", "Označit vygenerované", ' data-key="' + key + '"') : "") + "</div>" +
+      (st.s === "none" ? btn("btn-ghost", "doc-gen", "Označit připravené", ' data-key="' + key + '"') : "") + "</div>" +
       '<div class="cd-paper">' + docHTML(it, key) + "</div>";
   }
 
@@ -300,7 +290,7 @@
           var t = TPL.filter(function (x) { return x.stage === s.key; })[0];
           return '<li><label class="cd-switch"><input type="checkbox" data-auto="' + s.key + '"' + (cfg.auto[s.key] ? " checked" : "") + ' /><i></i><span>Fáze <strong>' + s.n + " · " + esc(s.label) + "</strong> → e-mail „" + esc(t.name) + "“</span></label></li>";
         }).join("") +
-        '<li><label class="cd-switch"><input type="checkbox" data-auto="__docs"' + (cfg.autoDocs ? " checked" : "") + " /><i></i><span>Fáze <strong>5 · Schválení</strong> → vygenerovat balík smluv</span></label></li></ul></div>" +
+        '<li><label class="cd-switch"><input type="checkbox" data-auto="__docs"' + (cfg.autoDocs ? " checked" : "") + " /><i></i><span>Fáze <strong>5 · Schválení</strong> → připravit podklady pro smluvní dokumentaci</span></label></li></ul></div>" +
       '<div class="sheet-sec"><h3>Znění šablon</h3><ul class="cd-tpl-list">' + TPL.map(function (t) {
         return "<li><span>" + esc(t.name) + (cfg.tpl[t.key] ? ' <em>upraveno</em>' : "") + '</span><button type="button" class="cd-link" data-act="tpl-edit" data-tpl="' + t.key + '">upravit</button></li>';
       }).join("") + "</ul></div>";
@@ -379,14 +369,14 @@
     if (a === "fill") { ui.tab = "udaje"; ui.view = null; ui.focus = b.dataset.k; return fill(ui.id); }
     if (a === "recalc") { var L = lineOf(it), m = market(it); it.market = m; it.vykup = Math.round(m * L.rate / 1000) * 1000; it.fee = Math.round(m * L.fee / 100) * 100; act(it, "edit", "Přepočet podle sazeb řady " + L.label + ": výkup " + czk(it.vykup) + ", poplatek " + czk(it.fee)); return refresh(true); }
     if (a === "doc-view") { ui.view = { type: "doc", key: key }; return fill(ui.id); }
-    if (a === "doc-gen") { if (generate(it, key)) act(it, "doc", "Vygenerováno: " + docByKey(key).name(c)); return refresh(true); }
-    if (a === "doc-all") { var n = DOCS.filter(function (d) { return generate(it, d.key); }).length; if (n) act(it, "doc", "Vygenerováno dokumentů: " + n); K.toast(n ? "Vygenerováno dokumentů: " + n : "Všechny dokumenty už jsou vygenerované"); return refresh(true); }
+    if (a === "doc-gen") { if (generate(it, key)) act(it, "doc", "Připraveno: " + docByKey(key).name(c)); return refresh(true); }
+    if (a === "doc-all") { var n = DOCS.filter(function (d) { return generate(it, d.key); }).length; if (n) act(it, "doc", "Připraveno podkladů: " + n); K.toast(n ? "Připraveno podkladů: " + n : "Všechny dokumenty už jsou vygenerované"); return refresh(true); }
     if (a === "doc-set") { it.docs[key].s = b.dataset.s; it.docs[key].at = stamp(); act(it, "doc", docByKey(key).name(c) + ": " + DSTAT[b.dataset.s].toLowerCase()); return refresh(true); }
     if (a === "doc-send") {
       var rdy = DOCS.filter(function (d) { return it.docs[d.key].s === "ready"; });
       if (!rdy.length) { K.toast("Nejdřív dokumenty vygenerujte"); return; }
       rdy.forEach(function (d) { it.docs[d.key].s = "sent"; it.docs[d.key].at = stamp(); });
-      queueMail(it, "smlouvy", "balík smluv"); act(it, "doc", "Balík smluv označen jako odeslaný klientovi (" + rdy.length + ")");
+      queueMail(it, "smlouvy", "smluvní dokumentace"); act(it, "doc", "Smluvní dokumentace označena jako odeslaná klientovi (" + rdy.length + ")");
       ui.tab = "maily"; ui.view = { type: "mail", tpl: "smlouvy", i: it.mails.map(function (m) { return m.tpl + m.s; }).indexOf("smlouvyqueued") };
       return refresh(true);
     }
