@@ -4,7 +4,7 @@ Allow: /
 # záměrně neblokujeme: mají <meta name="robots" content="noindex,nofollow">
 # a robot ho musí načíst. Blokujeme jen podklady, které nejsou součástí webu.
 Disallow: /tools/
-Disallow: /nahled/
+Disallow: /supabase/
 Disallow: /Public/New/
 Disallow: /Public/Mockup/
 
