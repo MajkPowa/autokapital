@@ -1,9 +1,8 @@
 /* =========================================================================
-   CashAuto — Shared app logic (dočasný výkup vozu se zpětným odkupem)
+   CashAuto — Shared app logic (výkup vozu se zpětným odkupem)
    Formatting, odometr, toast, tabs, sidebar, výkup calculators, wizard, FAQ.
    Model: výkupní cena = 70 % odhadní hodnoty; měsíční rezervační poplatek = 4 %
    z hodnoty vozu; cena zpětného odkupu = výkupní cena (podle smlouvy).
-   NENÍ úvěr — žádné RPSN, úroky ani splátky.
    ========================================================================= */
 (function () {
   "use strict";
@@ -162,7 +161,7 @@
       const condFactor = COND_FACTOR[condition] || 0.9;
       return round(base * ageFactor * mileageFactor * condFactor, vKey === "auto" ? 5000 : 10000);
     },
-    // Dočasný výkup: výkupní cena + měsíční rezervační poplatek. Cena zpětného odkupu = výkupní cena.
+    // Výkup: výkupní cena + měsíční rezervační poplatek. Cena zpětného odkupu = výkupní cena.
     // Sazby lze předat (kalkulačky vertikál), jinak se vezmou z aktivní vertikály.
     // Stávající zatížení vozu (leasing apod.) se do orientační nabídky nepromítá — posuzuje se
     // individuálně po telefonátu, jak říká nápověda v žádosti i FAQ.
@@ -355,6 +354,15 @@
       const mailOk = /.+@.+\..+/.test((document.getElementById("c_email") || { value: "" }).value);
       req("c_phone", () => phoneOk || mailOk);
       req("c_email", () => phoneOk || mailOk);
+      // účel je povinný údaj (podnikatelský charakter obchodu) — klient ho volí sám, bez předvolby
+      const purpose = document.getElementById("c_purpose"), purposeRow = document.querySelector('[data-bind="c_purpose"]');
+      if (purpose && purposeRow) {
+        const has = !!purpose.value;
+        purposeRow.style.outline = has ? "" : "2px solid var(--danger)";
+        purposeRow.style.outlineOffset = has ? "" : "4px";
+        if (!has) ok = false;
+      }
+      // potvrzení, že předmět výkupu je v obchodním majetku
       const agree = document.getElementById("c_agree");
       if (agree) {
         const wrapper = agree.closest("label") || agree.parentElement;
@@ -574,35 +582,6 @@
     if (pill && V.key !== "auto") { pill.innerHTML = (AK.subBrand ? AK.subBrand[V.key] : V.name) + ' <span class="muted" style="font-weight:600">· ' + V.label + "</span>"; pill.classList.remove("hide"); }
   };
 
-  // ---------- Rádce: související články ([data-related] + data-slug na body/článku) ----------
-  AK.initRelated = function () {
-    const box = document.querySelector("[data-related]");
-    if (!box || !AK.articles) return;
-    const cur = box.getAttribute("data-related") || document.body.getAttribute("data-slug") || "";
-    const vert = document.body.getAttribute("data-vertical") || "";
-    // Rotace podle pozice aktuálního článku: seznam začíná článkem NÁSLEDUJÍCÍM po aktuálním,
-    // takže každý článek dostane jinou trojici (ne stále první tři). Stabilní řazení pak
-    // upřednostní články stejné vertikály. Na stránkách vertikál (data-related není slug) se nerotuje.
-    const list = AK.articles;
-    const idx = list.findIndex(a => a.slug === cur);
-    const start = idx < 0 ? 0 : idx + 1;
-    const pool = list.slice(start).concat(list.slice(0, start)).filter(a => a.slug !== cur);
-    pool.sort((a, b) => (b.vertical === vert) - (a.vertical === vert));
-    const pick = pool.slice(0, 3);
-    // obálky mají menší variantu pro mobil (fotky na výšku -540, na šířku -640)
-    const cover = (a) => { const tall = /\/(story|agro-story|tech-story)-/.test(a.cover); return { small: a.cover.replace(/\.webp$/, (tall ? "-540" : "-640") + ".webp"), sw: tall ? 540 : 640, w: tall ? 900 : 1280, h: tall ? 1205 : 714 }; };
-    box.innerHTML = pick.map(a => `
-      <a class="card hover post-card" href="/blog/${a.slug}.html">
-        <div class="pc-cover-wrap"><img class="pc-cover" src="${a.cover}" srcset="${cover(a).small} ${cover(a).sw}w, ${a.cover} ${cover(a).w}w" sizes="(min-width: 861px) 33vw, 82vw" alt="" width="${cover(a).w}" height="${cover(a).h}" loading="lazy" decoding="async" /></div>
-        <div class="pc-body">
-          <span class="pill pill-muted pc-tag">${a.tag}</span>
-          <h3>${a.title}</h3>
-          <p>${a.excerpt}</p>
-          <div class="pc-meta"><span>${a.read} min čtení</span></div>
-        </div>
-      </a>`).join("");
-  };
-
   // ---------- Niche ovladač kalkulačky: „Kdy čekáte tržby?“ (měsíce) / „Splatnost faktur“ (dny) → doba rezervace ----------
   // <select data-niche-ctl="heroTerm" data-map="months|days"> — vybere nejbližší DELŠÍ dostupnou dobu (1/3/6/12)
   // v segmentovém ovladači a v nápovědě zaokrouhlení přizná (srpen = 4 měsíce → „nastavíme na 6 měsíců
@@ -702,7 +681,6 @@
     AK.initCountUp();
     AK.initOdo();
     AK.initMobileCta();
-    AK.initRelated();
     document.querySelectorAll("[data-demo]").forEach(el => {
       el.addEventListener("click", e => { e.preventDefault(); AK.toast(el.getAttribute("data-demo") || "Funkce v demu není aktivní"); });
       // klávesnicová aktivace pro ne-button prvky s role="button" (dropzone apod.)

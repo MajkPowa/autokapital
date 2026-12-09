@@ -26,6 +26,7 @@ const ldNodes = (j) => Array.isArray(j) ? j : Array.isArray(j["@graph"]) ? j["@g
 for (const f of files) {
   const s = fs.readFileSync(f, "utf8");
   const r = rel(f);
+  if (/http-equiv="refresh"/i.test(s)) continue;   // přesměrování ze staré adresy (bez obsahu, noindex)
   // Body without comments / scripts / templates — headings, FAQ and breadcrumbs are read from here.
   const body = s.replace(/<!--[\s\S]*?-->/g, "").replace(/<script[\s\S]*?<\/script>/gi, "").replace(/<template[\s\S]*?<\/template>/gi, "");
   const title = (s.match(/<title>([^<]*)<\/title>/) || [])[1] || "";

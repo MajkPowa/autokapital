@@ -5,7 +5,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>CashAuto — Provozní centrum (admin)</title>
-  <meta name="description" content="Interní administrace CashAuto (demo): pipeline výkupů, měsíční report kanálů, segmentace vozidel, scoring, rizika a compliance checklist." />
+  <meta name="description" content="Interní administrace CashAuto (demo): pipeline výkupů, měsíční report kanálů, segmentace vozidel, posouzení, rizika a kontrolní seznam případu." />
   <link rel="canonical" href="https://cashauto.cz/admin.html" />
   <meta name="robots" content="noindex,nofollow" />
   <meta name="theme-color" content="#0F1512" />
@@ -63,9 +63,9 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l5 5v13a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h6"/></svg>
         Žádosti
       </button>
-      <button class="side-link" data-target="scoring" data-title="Scoring">
+      <button class="side-link" data-target="scoring" data-title="Posouzení">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 18 0"/><path d="M12 12l4-3"/><circle cx="12" cy="12" r="1.5"/></svg>
-        Scoring
+        Posouzení
       </button>
       <button class="side-link" data-target="vozidla" data-title="Vozidla">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13l2-5a3 3 0 0 1 2.8-2h8.4A3 3 0 0 1 19 8l2 5"/><path d="M3 13h18v5a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1v-1H8v1a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z"/><circle cx="7.5" cy="16" r="1.3"/><circle cx="16.5" cy="16" r="1.3"/></svg>
@@ -84,11 +84,15 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l5 5v13a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v5h5"/></svg>
         Dokumenty
       </button>
+      <button class="side-link" data-target="posta" data-title="Pošta">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>
+        Pošta
+      </button>
 
       <div class="nav-group-label">Dohled</div>
-      <button class="side-link" data-target="compliance" data-title="Compliance" aria-label="Compliance, 17 kroků kontroly">
+      <button class="side-link" data-target="compliance" data-title="Kontrola případu" aria-label="Kontrola případu, 17 kroků">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg>
-        Compliance
+        Kontrola případu
         <span class="badge-count" aria-hidden="true">17</span>
       </button>
 
@@ -163,10 +167,10 @@
                   <tbody>
                     <tr><td><strong>1 · Nový lead</strong></td><td><span class="pill pill-success">Plně auto</span></td><td class="muted">—</td></tr>
                     <tr><td><strong>2 · Call</strong></td><td><span class="pill">Skript + předvyplnění</span></td><td class="muted">Ověření údajů telefonátem</td></tr>
-                    <tr><td><strong>3 · Scoring</strong></td><td><span class="pill pill-success">Auto návrh výkupní ceny</span></td><td class="muted">Schválení rozmezí</td></tr>
+                    <tr><td><strong>3 · Posouzení</strong></td><td><span class="pill pill-success">Auto návrh výkupní ceny</span></td><td class="muted">Schválení rozmezí</td></tr>
                     <tr><td><strong>4 · Návštěva technikem</strong></td><td><span class="pill">Checklist v aplikaci</span></td><td class="muted">Technický stav vozu</td></tr>
-                    <tr><td><strong>5 · Schválení</strong></td><td><span class="pill pill-success">Generování smluv a ceníku</span></td><td class="muted">Právní revize + KYC/AML</td></tr>
-                    <tr><td><strong>6 · Pojištění</strong></td><td><span class="pill">Převod pojištění</span></td><td class="muted">Kontrola pojistitelnosti</td></tr>
+                    <tr><td><strong>5 · Schválení</strong></td><td><span class="pill pill-success">Příprava smluvní dokumentace</span></td><td class="muted">Kontrola dokumentace a identifikace klienta</td></tr>
+                    <tr><td><strong>6 · Pojištění</strong></td><td><span class="pill">Součinnost při převodu pojištění</span></td><td class="muted">Doložení pojištění klientem</td></tr>
                     <tr><td><strong>7 · Přepis &amp; podpis</strong></td><td><span class="pill">Příprava příkazu k výplatě</span></td><td class="muted">Dvojí schválení výplaty</td></tr>
                   </tbody>
                 </table>
@@ -181,7 +185,7 @@
                 <li class="done"><span class="node"></span><div class="t-title">Ověřeno vlastnictví vozu a IČO v ARES</div><div class="t-meta">AK-4790 · Horáková Krejčovství — OSVČ · Toyota Yaris</div></li>
                 <li class="done"><span class="node"></span><div class="t-title">Nahrán technický průkaz</div><div class="t-meta">AK-5089 · Procházková Catering — OSVČ · čeká na ověření</div></li>
                 <li class="active"><span class="node"></span><div class="t-title">Nový lead z kalkulačky</div><div class="t-meta">AK-5104 · Pavel Horák — OSVČ · VW Passat B8 · výkup 175 000 Kč</div></li>
-                <li><span class="node"></span><div class="t-title">Odeslány smlouvy a ceník k podpisu</div><div class="t-meta">AK-5077 · Jan Novák — OSVČ · Škoda Octavia Combi</div></li>
+                <li><span class="node"></span><div class="t-title">Odeslána smluvní dokumentace k podpisu</div><div class="t-meta">AK-5077 · Jan Novák — OSVČ · Škoda Octavia Combi</div></li>
               </ul>
             </div>
           </div>
@@ -270,7 +274,7 @@
         <section class="tab-panel" id="zadosti">
           <span class="eyebrow">Provoz</span>
           <h2 class="mt-2 mb-0" style="font-size:var(--fs-lg)">Žádosti k posouzení výkupu</h2>
-          <p class="lead mt-2" style="font-size:var(--fs-sm)">Žadateli jsou výhradně podnikatelé a firmy (OSVČ, s.r.o.) — u každé žádosti operátor vidí IČO, odhad hodnoty vozu, výkupní cenu, měsíční rezervační poplatek, cenu zpětného odkupu, zvolenou dobu rezervace, skóre vozu i riziko případu — rozhodnutí je předem podložené. Scoring je rozhodovací pomůcka, ne automatické zamítnutí. <strong>Cena zpětného odkupu odpovídá výkupní ceně</strong> a je uvedená v každé smlouvě.</p>
+          <p class="lead mt-2" style="font-size:var(--fs-sm)">Žadateli jsou výhradně podnikatelé a firmy (OSVČ, s.r.o.) — u každé žádosti operátor vidí IČO, odhad hodnoty vozu, výkupní cenu, měsíční rezervační poplatek, cenu zpětného odkupu, zvolenou dobu rezervace, skóre vozu i riziko případu — rozhodnutí je předem podložené. Posouzení vozidla je rozhodovací pomůcka, ne automatické zamítnutí. <strong>Cena zpětného odkupu odpovídá výkupní ceně</strong> a je uvedená v každé smlouvě.</p>
           <div class="card pad mt-4">
             <div class="table-wrap">
               <table class="table rowhover">
@@ -287,19 +291,19 @@
           </div>
         </section>
 
-        <!-- ============ SCORING ============ -->
+        <!-- ============ POSOUZENÍ ============ -->
         <section class="tab-panel" id="scoring">
           <div class="between" style="margin-bottom:var(--sp-5)">
             <div>
               <span class="eyebrow">Příklad případu</span>
-              <h2 class="mt-2 mb-0" style="font-size:var(--fs-lg)">Scoring — AK-5077 · Jan Novák — OSVČ, elektroinstalace · Brno · IČO 765 22 901</h2>
+              <h2 class="mt-2 mb-0" style="font-size:var(--fs-lg)">Posouzení — AK-5077 · Jan Novák — OSVČ, elektroinstalace · Brno · IČO 765 22 901</h2>
             </div>
             <span class="pill pill-mint">Škoda Octavia Combi 1.6 TDI</span>
           </div>
           <div class="grid grid-2" style="align-items:start">
             <div class="card pad-lg">
               <div class="between">
-                <h3>Scoring vozidla</h3>
+                <h3>Posouzení vozidla</h3>
                 <span class="pill pill-success">Skóre vozu 84/100</span>
               </div>
               <p class="muted mt-2" style="font-size:var(--fs-sm)">Hodnotíme vozidlo, ne příjmy klienta. Skóre určuje výkupní cenu a obchodovatelnost vozu.</p>
@@ -337,7 +341,7 @@
               </div>
               <div class="notice mt-4" style="align-items:flex-start">
                 <span class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.5"/></svg></span>
-                <div>Scoring je rozhodovací pomůcka, ne automatické zamítnutí. Posuzujeme stav a obchodovatelnost vozu a jeho právní čistotu. Konečné rozhodnutí o výkupu činí operátor podle pravidel. Nepoužíváme citlivé osobní údaje ani informace ze sociálních sítí. Při zamítnutí klientovi sdělujeme, z jaké databáze a z jakých druhů údajů rozhodnutí vycházelo; u automatizovaného rozhodnutí má klient právo požádat o lidský přezkum.</div>
+                <div>Posouzení vozidla je rozhodovací pomůcka, ne automatické zamítnutí. Posuzujeme stav a obchodovatelnost vozu a jeho právní čistotu. Konečné rozhodnutí o výkupu činí operátor.</div>
               </div>
             </div>
           </div>
@@ -347,7 +351,7 @@
         <section class="tab-panel" id="vozidla">
           <span class="eyebrow">Provoz</span>
           <h2 class="mt-2 mb-0" style="font-size:var(--fs-lg)">Vozidla v evidenci</h2>
-          <p class="lead mt-2" style="font-size:var(--fs-sm)">Vozidla dočasně ve vlastnictví CashAuto, provozovaná dál klienty-podnikateli pro jejich podnikání — zakázky, materiál, klienti. Systém hlídá STK i pojištění.</p>
+          <p class="lead mt-2" style="font-size:var(--fs-sm)">Vozidla ve vlastnictví Habitanti mining s.r.o., která klienti-podnikatelé dál užívají podle smlouvy o výpůjčce — zakázky, materiál, klienti. Systém hlídá STK i pojištění.</p>
           <div class="card pad mt-4">
             <div class="table-wrap">
               <table class="table rowhover">
@@ -375,7 +379,7 @@
                     <tr><td>AK-4812</td><td>Rezervační poplatek — červen (splatnost 26. 6.)</td><td class="num mono">12 000 Kč</td><td><span class="pill pill-warning">Čeká na platbu</span></td></tr>
                     <tr><td>AK-4790</td><td>Rezervační poplatek — červen</td><td class="num mono">6 800 Kč</td><td><span class="pill pill-success">Spárováno</span></td></tr>
                     <tr><td>AK-4703</td><td>Příchozí platba bez VS (zpětný odkup?)</td><td class="num mono">145 000 Kč</td><td><span class="pill pill-warning">Nespárováno</span></td></tr>
-                    <tr><td>AK-4655</td><td>Rezervační poplatek — červen</td><td class="num mono">7 200 Kč</td><td><span class="pill pill-danger">Po splatnosti</span></td></tr>
+                    <tr><td>AK-4655</td><td>Rezervační poplatek — červen</td><td class="num mono">7 200 Kč</td><td><span class="pill pill-danger">Neuhrazeno</span></td></tr>
                   </tbody>
                 </table>
               </div>
@@ -385,17 +389,16 @@
               </button>
             </div>
             <div class="card pad-lg">
-              <h3>Upomínky</h3>
+              <h3>Neuhrazené poplatky</h3>
               <div class="stack gap-3 mt-4">
                 <div class="card pad" style="box-shadow:none">
                   <div class="between">
-                    <div><strong>AK-4655 · Fiala Instalatérství — OSVČ</strong><div class="t-meta muted" style="font-size:var(--fs-sm)">Poplatek po splatnosti 3 dny · 7 200 Kč</div></div>
-                    <span class="pill pill-danger">1. upomínka</span>
+                    <div><strong>AK-4655 · Fiala Instalatérství — OSVČ</strong><div class="t-meta muted" style="font-size:var(--fs-sm)">Poplatek neuhrazen 3 dny · 7 200 Kč</div></div>
+                    <span class="pill pill-danger">1. připomenutí</span>
                   </div>
                   <div class="cluster mt-3" style="gap:8px">
-                    <button class="btn btn-primary btn-sm" data-demo="Klientovi AK-4655 odeslána nabídka řešení (změna termínu / rozložení plateb / odklad)">Nabídnout řešení</button>
-                    <button class="btn btn-ghost btn-sm" data-demo="Upomínka pro AK-4655 odeslána (demo)">Spustit upomínku</button>
-                    <button class="btn btn-ghost btn-sm" data-demo="Klientovi odeslán kontakt na bezplatné dluhové poradenství">Dluhové poradenství</button>
+                    <button class="btn btn-primary btn-sm" data-demo="Připomenutí platby pro AK-4655 odesláno (demo)">Poslat připomenutí</button>
+                    <button class="btn btn-ghost btn-sm" data-demo="Telefonát s klientem AK-4655 zapsán (demo)">Zapsat telefonát</button>
                   </div>
                 </div>
                 <div class="card pad" style="box-shadow:none">
@@ -408,7 +411,7 @@
               </div>
               <div class="notice mt-4" style="align-items:flex-start">
                 <span class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.5"/></svg></span>
-                <div>Při neuhrazení rezervačního poplatku může podle smlouvy zaniknout právo na zpětný odkup. Klienta včas kontaktujeme a hledáme řešení.</div>
+                <div>Právo zpětné koupě zaniká při neuhrazení dvou poplatků, při exekuci či insolvenci nebo při závažném porušení smluvních podmínek. Termíny jsou uvedené ve smlouvě; klientovi je včas připomeneme.</div>
               </div>
             </div>
           </div>
@@ -422,20 +425,55 @@
           <div class="stack gap-3 mt-4" id="riskList"></div>
         </section>
 
+        <!-- ============ POŠTA ============ -->
+        <section class="tab-panel" id="posta">
+          <div class="between">
+            <div>
+              <span class="eyebrow">Provoz</span>
+              <h2 class="mt-2 mb-0" style="font-size:var(--fs-lg)">Pošta</h2>
+            </div>
+            <span class="pill pill-muted" id="mailMode">Ukázka · nic neodesíláme</span>
+          </div>
+          <p class="lead mt-2" style="font-size:var(--fs-sm)" id="mailLead">Pište klientům přímo z administrace ze své adresy na doméně cashauto.cz. Každá odeslaná zpráva se zapíše do přehledu, který vidí celý tým.</p>
+          <div class="mail-grid mt-4">
+            <form class="card pad-lg" id="mailForm" novalidate>
+              <h3 class="mb-0">Nová zpráva</h3>
+              <div class="field mt-4"><label for="mailFrom">Od</label><select class="select" id="mailFrom" name="from"></select></div>
+              <div class="field mt-3"><label for="mailTo">Komu</label><input class="input" id="mailTo" name="to" type="text" inputmode="email" autocomplete="off" placeholder="klient@firma.cz" required /><span class="hint">Více adres oddělte čárkou.</span></div>
+              <div class="field mt-3"><label for="mailCc">Kopie <span class="muted" style="font-weight:400">(nepovinné)</span></label><input class="input" id="mailCc" name="cc" type="text" inputmode="email" autocomplete="off" /></div>
+              <div class="field mt-3"><label for="mailCase">Případ <span class="muted" style="font-weight:400">(nepovinné)</span></label><select class="select" id="mailCase" name="case"><option value="">Bez vazby na případ</option></select></div>
+              <div class="field mt-3"><label for="mailSubject">Předmět</label><input class="input" id="mailSubject" name="subject" type="text" maxlength="200" required /></div>
+              <div class="field mt-3"><label for="mailBody">Text</label><textarea class="input" id="mailBody" name="body" rows="12" required></textarea></div>
+              <div class="mail-actions mt-4">
+                <button type="submit" class="btn btn-primary" id="mailSend">Odeslat e-mail</button>
+                <p class="mail-msg" id="mailMsg" role="status"></p>
+              </div>
+            </form>
+            <div class="card pad-lg">
+              <div class="between">
+                <h3 class="mb-0">Odeslané <span class="muted" id="mailCount" style="font-weight:400"></span></h3>
+                <a class="btn btn-ghost btn-sm" href="https://email.seznam.cz/" target="_blank" rel="noopener">Otevřít schránku</a>
+              </div>
+              <p class="muted mt-2" style="font-size:var(--fs-sm)">Doručenou poštu a odpovědi klientů čtete ve své schránce na Seznamu. Kopie každé zprávy odeslané z administrace přijde i do schránky odesílatele.</p>
+              <div class="mail-list mt-3" id="mailList"></div>
+            </div>
+          </div>
+        </section>
+
         <!-- ============ DOKUMENTY ============ -->
         <section class="tab-panel" id="dokumenty">
           <span class="eyebrow">Provoz</span>
           <h2 class="mt-2 mb-0" style="font-size:var(--fs-lg)">Automatické generování dokumentů</h2>
-          <p class="lead mt-2" style="font-size:var(--fs-sm)">Šablony s předvyplněnými údaji případu — kupní smlouva, smlouva o užívání, smlouva o zpětném odkupu a ceník rezervačního poplatku. Před odesláním klientovi prochází právní revizí.</p>
+          <p class="lead mt-2" style="font-size:var(--fs-sm)">Smluvní dokumentace s předvyplněnými údaji případu — kupní smlouva, smlouva o výpůjčce, smlouva o právu zpětné koupě a předávací protokoly. Znění dokumentů dodává advokát; klient je dostává s dostatečným předstihem.</p>
           <div class="card pad-lg mt-4">
             <div class="grid grid-2" id="docGrid"></div>
           </div>
         </section>
 
-        <!-- ============ COMPLIANCE ============ -->
+        <!-- ============ KONTROLA PŘÍPADU ============ -->
         <section class="tab-panel" id="compliance">
           <span class="eyebrow">Dohled</span>
-          <h2 class="mt-2 mb-0" style="font-size:var(--fs-lg)">Compliance dočasného výkupu</h2>
+          <h2 class="mt-2 mb-0" style="font-size:var(--fs-lg)">Kontrola případu</h2>
           <p class="lead mt-2" style="font-size:var(--fs-sm)">Povinný kontrolní seznam pro každou žádost o výkup. Výkupní cenu lze vyplatit až po dokončení všech kroků.</p>
 
           <div class="card pad-lg mt-4">
@@ -449,8 +487,8 @@
           <div class="notice mt-5" style="align-items:flex-start">
             <span class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.5"/></svg></span>
             <div>
-              <strong>Hlavní regulatorní pojistka: služba je výhradně B2B — podnikatelský účel je mimo režim zákona o spotřebitelském úvěru.</strong>
-              <span style="display:block;margin-top:6px;color:var(--muted)">Služba je určena výhradně podnikatelům a firmám (OSVČ, s.r.o.) — spotřebitelům se neposkytuje; podnikatelský status u každé žádosti ověřujeme podle IČO v ARES. Spotřebitelská pravidla novely přesto držíme dobrovolně jako best practice. Segment E / zranitelné skupiny se neoslovují a přijetí neslibujeme všem. Reklama nesmí obsahovat zavádějící tvrzení — úplný seznam zakázaných formulací je na stránce <a href="compliance.html">Férovost &amp; compliance</a>. Ekonomiku produktu posuzuje advokát kvůli riziku překvalifikace na spotřebitelský úvěr.</span>
+              <strong>Službu poskytujeme výhradně podnikatelům a právnickým osobám pro účely jejich podnikání.</strong>
+              <span style="display:block;margin-top:6px;color:var(--muted)">Podnikatelský charakter ověřujeme u každé žádosti (IČO, zařazení vozu v obchodním majetku, oprávnění jednat). Identifikaci a kontrolu klienta provádíme podle zákona č. 253/2008 Sb. Výkup neslibujeme všem — každou žádost posuzujeme individuálně.</span>
             </div>
           </div>
         </section>
@@ -514,7 +552,7 @@
             ' · měsíční rezervační poplatek ' + czk(ex.fee) + ' (4 % z hodnoty)' +
             ' · poplatek za 3 měsíce ' + czk(ex.fee3) +
             ' · cena zpětného odkupu ' + czk(ex.buyback) + '.' +
-            '<span style="display:block;margin-top:6px;color:var(--muted)">Jde o orientační výpočet, ne o závaznou nabídku. Konečná nabídka závisí na ověření stavu a dokladů vozidla a podnikatelského statusu (IČO/ARES). Klient zůstává provozovatelem a vůz dál používá pro podnikání podle smlouvy. Služba je určena výhradně podnikatelům a firmám — spotřebitelům ji neposkytujeme.</span>' +
+            '<span style="display:block;margin-top:6px;color:var(--muted)">Jde o orientační výpočet, ne o závaznou nabídku. Konečná nabídka závisí na ověření stavu a dokladů vozidla a podnikatelského statusu (IČO/ARES). Klient zůstává provozovatelem a vůz dál užívá pro podnikání podle smlouvy o výpůjčce. Služba je určena výhradně podnikatelům a firmám s IČO.</span>' +
           '</div>';
       }
 
@@ -706,39 +744,39 @@
       var dg = document.getElementById("docGrid");
       if (dg) {
         var templates = AK.documents ? AK.documents.map(function (d) { return d.name; }) : [
-          "Kupní smlouva na vozidlo", "Předávací protokol", "Smlouva o užívání vozidla",
-          "Smlouva o zpětném odkupu (opce)", "Ceník rezervačního poplatku", "Informační dokument pro klienta"
+          "Kupní smlouva na vozidlo", "Předávací protokol ke kupní smlouvě", "Smlouva o výpůjčce",
+          "Předávací protokol k výpůjčce", "Smlouva o právu zpětné koupě", "Informační dokument pro klienta"
         ];
         dg.innerHTML = templates.map(function (t) {
           return '<div class="doc-card">' +
             '<span class="doc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l5 5v13a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v5h5"/></svg></span>' +
-            '<div style="flex:1;min-width:0"><strong>' + esc(t) + '</strong><div class="muted" style="font-size:var(--fs-xs)">Šablona · auto-předvyplnění</div></div>' +
+            '<div style="flex:1;min-width:0"><strong>' + esc(t) + '</strong><div class="muted" style="font-size:var(--fs-xs)">Znění od advokáta · auto-předvyplnění</div></div>' +
             '<button class="btn btn-sm btn-ghost" data-demo="Dokument „' + esc(t) + '“ vygenerován (demo)">Generovat</button>' +
             '</div>';
         }).join("");
       }
 
-      // ----- Compliance checklist (17 mandatory steps · B2B model výkupu) -----
+      // ----- Kontrolní seznam případu (17 kroků · B2B model výkupu) -----
       var cl = document.getElementById("complianceList");
       if (cl) {
         var steps = [
-          { t: "Ověření podnikatelského statusu (IČO/ARES)", m: "Služba jen pro podnikatele — spotřebitelům se neposkytuje", done: true },
-          { t: "Ověření identity klienta", m: "Doklad totožnosti klienta ověřen", done: true },
+          { t: "Podnikatelský charakter obchodu", m: "IČO a oprávnění jednat ověřeny", done: true },
+          { t: "Zařazení vozu v obchodním majetku", m: "Potvrzeno klientem v žádosti a doloženo", done: true },
+          { t: "Účel — firemní výdaje", m: "Uveden klientem v žádosti", done: true },
+          { t: "Identifikace a kontrola klienta", m: "Provedena podle zákona č. 253/2008 Sb.", done: true },
           { t: "Ověření vlastnictví vozidla", m: "Technický průkaz a vlastník zkontrolováni", done: true },
-          { t: "Kontrola zástav, leasingu a právních omezení", m: "Bez zatížení leasingem, úvěrem i zástavou", done: true },
-          { t: "AML / KYC proces", m: "Screening a původ prostředků v pořádku", done: true },
-          { t: "Předávací protokol a stav vozu", m: "Stav vozidla zdokumentován při převzetí", done: true },
-          { t: "Ceník rezervačního poplatku", m: "Poplatek 4 % z hodnoty vozu předán klientovi", done: true },
-          { t: "Informační dokument pro klienta", m: "Předán před podpisem — spotřebitelský standard držíme dobrovolně", done: true },
-          { t: "Jasné zobrazení všech nákladů v Kč", m: "Výkupní cena i poplatky jasně zobrazeny", done: true },
-          { t: "Jasné zobrazení ceny zpětného odkupu", m: "Cena odkupu předem známá ze smlouvy", done: true },
-          { t: "Archiv souhlasů a dokumentů", m: "Souhlasy a smlouvy uloženy v archivu", done: false },
-          { t: "Auditní stopa komunikace", m: "Záznam komunikace s klientem veden", done: false },
-          { t: "Povinné varování a revize reklamních claimů", m: "Varování o ceně služby ve všech reklamách; bez zakázaných slibů", done: true },
-          { t: "Označování personalizovaných nabídek", m: "Informace o automatizovaném zpracování u CRM/retargetingu", done: true },
-          { t: "Telefonní skripty dle novely", m: "Skripty aktualizovány: rozšířené informace, bez nátlaku", done: true },
-          { t: "Podpora klientů v prodlení", m: "Nabídka řešení (shovívavost) + odkaz na dluhové poradenství", done: true },
-          { t: "Komunikace při zamítnutí", m: "Sdělení databáze a druhů údajů; právo na lidský přezkum", done: true },
+          { t: "Kontrola zástav, leasingu a právních omezení", m: "Bez zatížení", done: true },
+          { t: "Prohlídka technikem a ocenění", m: "Stav vozidla zdokumentován", done: true },
+          { t: "Nabídka — tři čísla v Kč", m: "Výkupní cena, měsíční rezervační poplatek a cena zpětného odkupu předány klientovi", done: true },
+          { t: "Jednorázový poplatek za přepis", m: "Jen u vozidel a strojů zapisovaných do registru; klient o něm ví před podpisem", done: true },
+          { t: "Smluvní dokumentace předána s předstihem", m: "Klient měl čas si ji v klidu projít", done: true },
+          { t: "Kupní smlouva a předávací protokol", m: "Podepsáno oběma stranami", done: true },
+          { t: "Smlouva o výpůjčce a předávací protokol", m: "Podepsáno oběma stranami", done: true },
+          { t: "Smlouva o právu zpětné koupě", m: "Cena zpětné koupě a podmínky zániku práva uvedeny", done: true },
+          { t: "Zápis změny vlastníka v registru vozidel", m: "Podáno, čeká se na zápis", done: false },
+          { t: "Pojištění", m: "Sjednává klient; převod za naší součinnosti", done: true },
+          { t: "Výplata výkupní ceny", m: "Po splnění předchozích kroků", done: false },
+          { t: "Archiv dokumentů a záznam komunikace", m: "Smlouvy a komunikace s klientem uloženy", done: true },
         ];
         cl.innerHTML = steps.map(function (s, i) {
           var pill = s.done
@@ -758,6 +796,7 @@
   <script src="assets/js/app-ux.js"></script>
   <script src="assets/js/admin-line.js"></script>
   <script src="assets/js/kanban.js"></script>
+  <script src="assets/js/admin-mail.js"></script>
   <script src="assets/js/case-detail.js"></script>
   <script src="assets/js/ads-dashboard.js"></script>
 </body>
