@@ -9,6 +9,6 @@
    service_role klíč. Postup: tools/OSTRY-PROVOZ.md
    ========================================================================= */
 window.AK_CONFIG = {
-  supabaseUrl: "",
-  supabaseAnonKey: ""
+  supabaseUrl: "https://ydqxgisyyelcachmeuaz.supabase.co",
+  supabaseAnonKey: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InlkcXhnaXN5eWVsY2FjaG1ldWF6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY4NTEzNjAsImV4cCI6MjExMjQyNzM2MH0.9Rjr3l7Mk4aZfTHUS2X1YRBxmhbndFehOTQCla_8wQE"
 };

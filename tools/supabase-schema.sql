@@ -6,7 +6,7 @@
 --   profiles  … profil každého účtu; role 'client' nebo 'staff'
 --   cases     … případy (žádosti z webu a celá CRM pipeline)
 --   mail_accounts, mail_messages … pošta v administraci (adresy správců a přehled odeslaných)
---   pravidla (RLS): klient vidí jen svůj profil a své případy (podle potvrzeného e-mailu),
+--   pravidla (RLS): klient vidí jen svůj profil a přehled svých případů (funkce my_cases, podle potvrzeného e-mailu),
 --                   správce vidí a mění vše, nepřihlášený smí jen podat žádost.
 --   Roli 'staff' nejde nastavit z webu — jen zde v SQL Editoru (viz konec souboru).
 -- =========================================================================
@@ -100,9 +100,24 @@ create trigger cases_touch before update on public.cases
 drop policy if exists "pripady spravce" on public.cases;
 create policy "pripady spravce" on public.cases for all to authenticated
   using (public.is_staff()) with check (public.is_staff());
+-- Klient NEČTE tabulku cases přímo (obsahuje i interní poznámky, posouzení a dokumenty).
+-- Své žádosti dostane jen přes funkci my_cases(): číslo, fáze, vůz a dvě čísla nabídky.
 drop policy if exists "pripady klient cte sve" on public.cases;
-create policy "pripady klient cte sve" on public.cases for select to authenticated
-  using (lower(data ->> 'email') = lower(auth.jwt() ->> 'email'));
+create or replace function public.my_cases()
+returns table (id text, stage text, line text, created_at timestamptz, car text, vykup numeric, fee numeric)
+language sql stable security definer set search_path = public as $$
+  select c.id, c.stage, c.line, c.created_at, left(coalesce(c.data ->> 'car', ''), 120),
+         case when c.data ->> 'vykup' ~ '^[0-9]+(\.[0-9]+)?$' then (c.data ->> 'vykup')::numeric end,
+         case when c.data ->> 'fee' ~ '^[0-9]+(\.[0-9]+)?$' then (c.data ->> 'fee')::numeric end
+  from public.cases c
+  where auth.uid() is not null
+    and coalesce(auth.jwt() ->> 'email', '') <> ''
+    and lower(c.data ->> 'email') = lower(auth.jwt() ->> 'email')
+  order by c.created_at desc
+  limit 50;
+$$;
+revoke execute on function public.my_cases() from public, anon;
+grant execute on function public.my_cases() to authenticated;
 -- Žádost z webu: kdokoliv smí VLOŽIT nový případ do fáze „lead“ (číst ho už nesmí).
 drop policy if exists "pripady zadost z webu" on public.cases;
 create policy "pripady zadost z webu" on public.cases for insert to anon, authenticated

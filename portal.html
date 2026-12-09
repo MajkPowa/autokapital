@@ -12,8 +12,8 @@
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="CashAuto" />
   <meta property="og:locale" content="cs_CZ" />
-  <meta property="og:title" content="Klientská zóna CashAuto (demo)" />
-  <meta property="og:description" content="Ukázka klientské zóny." />
+  <meta property="og:title" content="Klientská zóna CashAuto" />
+  <meta property="og:description" content="Přehled vaší žádosti o výkup vozu se zpětným odkupem." />
   <meta property="og:url" content="https://cashauto.cz/portal.html" />
   <meta property="og:image" content="https://cashauto.cz/assets/img/og-home.jpg" />
   <meta name="twitter:card" content="summary_large_image" />
@@ -379,7 +379,7 @@
                 <label for="chatMsg">Vaše zpráva</label>
                 <textarea class="input" id="chatMsg" rows="3" placeholder="Napište nám svůj dotaz…"></textarea>
               </div>
-              <button class="btn btn-primary mt-3" data-demo="Děkujeme, zprávu jsme přijali. Brzy se vám ozveme.">Odeslat</button>
+              <button class="btn btn-primary mt-3" data-demo="Děkujeme, zprávu jsme přijali. Brzy se vám ozveme." data-live-mail="Dotaz z klientské zóny" data-live-body="chatMsg">Odeslat</button>
             </div>
 
             <!-- Rychlé požadavky + kontakt -->
@@ -387,10 +387,10 @@
               <div class="card pad-lg">
                 <h3>Rychlé požadavky</h3>
                 <div class="stack gap-3 mt-4">
-                  <button class="btn btn-ghost btn-block" data-demo="Zpětný odkup spustíme po potvrzení — ozve se vám váš poradce. Cenu 210 000 Kč znáte předem.">Zahájit zpětný odkup</button>
-                  <button class="btn btn-ghost btn-block" data-demo="Žádost o úpravu data platby jsme přijali. Posoudíme ji podle smluvních podmínek.">Změnit datum platby</button>
-                  <button class="btn btn-ghost btn-block" data-demo="Požadavek na změnu termínu návštěvy technika jsme přijali — ozveme se vám s novými termíny.">Domluvit návštěvu technika (změna termínu)</button>
-                  <button class="btn btn-ghost btn-block" data-demo="Děkujeme, zprávu jsme přijali. Brzy se vám ozveme.">Napsat nám</button>
+                  <button class="btn btn-ghost btn-block" data-demo="Zpětný odkup spustíme po potvrzení — ozve se vám váš poradce. Cenu 210 000 Kč znáte předem." data-live-mail="Zpětný odkup">Zahájit zpětný odkup</button>
+                  <button class="btn btn-ghost btn-block" data-demo="Žádost o úpravu data platby jsme přijali. Posoudíme ji podle smluvních podmínek." data-live-mail="Změna data platby">Změnit datum platby</button>
+                  <button class="btn btn-ghost btn-block" data-demo="Požadavek na změnu termínu návštěvy technika jsme přijali — ozveme se vám s novými termíny." data-live-mail="Změna termínu návštěvy technika">Domluvit návštěvu technika (změna termínu)</button>
+                  <button class="btn btn-ghost btn-block" data-demo="Děkujeme, zprávu jsme přijali. Brzy se vám ozveme." data-live-mail="Dotaz z klientské zóny">Napsat nám</button>
                 </div>
               </div>
               <div class="card pad-lg">
@@ -423,6 +423,7 @@
     </div>
   </div>
 
+  <script src="assets/js/live-mode.js"></script>
   <script src="assets/js/data.js"></script>
   <script src="assets/js/shell.js"></script>
   <script src="assets/js/app.js"></script>

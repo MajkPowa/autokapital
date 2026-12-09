@@ -22,7 +22,7 @@ Dokud ji nepropojíte, web běží v **ukázkovém režimu**: účty i žádosti
    - Confirm email: **zapnuto** (bez potvrzeného e-mailu klient své případy neuvidí),
    - minimální délka hesla **10**, zapněte kontrolu uniklých hesel, pokud ji tarif nabízí.
 4. **Adresy** (Authentication → URL Configuration):
-   - Site URL: `https://cashauto.cz`
+   - Site URL: `https://cashauto.cz/prihlaseni.html` (odkazy z potvrzovacích e-mailů a pozvánek tak vedou rovnou na přihlášení)
    - Redirect URLs: `https://cashauto.cz/prihlaseni.html`
 5. **Odesílání e-mailů** (Authentication → Emails → SMTP): nastavte vlastní SMTP (např. poštu na doméně cashauto.cz).
    Vestavěné odesílání Supabase je jen na zkoušku a má nízký limit. Texty e-mailů (potvrzení, obnova hesla) si přeložte do češtiny.
