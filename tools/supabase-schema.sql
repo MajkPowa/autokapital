@@ -5,6 +5,7 @@
 -- Co to dělá:
 --   profiles  … profil každého účtu; role 'client' nebo 'staff'
 --   cases     … případy (žádosti z webu a celá CRM pipeline)
+--   mail_accounts, mail_messages … pošta v administraci (adresy správců a přehled odeslaných)
 --   pravidla (RLS): klient vidí jen svůj profil a své případy (podle potvrzeného e-mailu),
 --                   správce vidí a mění vše, nepřihlášený smí jen podat žádost.
 --   Roli 'staff' nejde nastavit z webu — jen zde v SQL Editoru (viz konec souboru).
@@ -107,6 +108,52 @@ drop policy if exists "pripady zadost z webu" on public.cases;
 create policy "pripady zadost z webu" on public.cases for insert to anon, authenticated
   with check (stage = 'lead' and position = 0 and pg_column_size(data) < 20000);
 grant usage on sequence public.case_seq to anon, authenticated;
+
+-- ---------- pošta v administraci ----------
+-- mail_accounts: ze které adresy smí který správce psát. shared = společná adresa (info@) pro všechny správce.
+-- Hesla ke schránkám tu NEJSOU — jsou jen v tajných proměnných serverové funkce send-mail.
+create table if not exists public.mail_accounts (
+  address      text primary key check (address = lower(address)),
+  user_id      uuid references auth.users (id) on delete set null,
+  display_name text not null,
+  signature    text not null default '',
+  shared       boolean not null default false,
+  created_at   timestamptz not null default now()
+);
+alter table public.mail_accounts enable row level security;
+drop policy if exists "posta adresy cteni" on public.mail_accounts;
+create policy "posta adresy cteni" on public.mail_accounts for select to authenticated
+  using (public.is_staff() and (shared or user_id = auth.uid()));
+-- Zápis jen vlastník projektu v SQL Editoru (žádné pravidlo pro insert/update/delete).
+
+-- mail_messages: každá zpráva odeslaná z administrace (i neúspěšný pokus). Zapisuje jen serverová funkce.
+create table if not exists public.mail_messages (
+  id           uuid primary key default gen_random_uuid(),
+  created_at   timestamptz not null default now(),
+  sent_by      uuid references auth.users (id) on delete set null,
+  sender_name  text not null default '',
+  from_address text not null,
+  to_address   text not null,
+  cc           text not null default '',
+  subject      text not null,
+  body         text not null,
+  case_id      text not null default '',
+  status       text not null check (status in ('sent', 'failed')),
+  error        text
+);
+create index if not exists mail_messages_created_idx on public.mail_messages (created_at desc);
+create index if not exists mail_messages_sender_idx on public.mail_messages (sent_by, created_at desc);
+alter table public.mail_messages enable row level security;
+drop policy if exists "posta odeslane cteni" on public.mail_messages;
+create policy "posta odeslane cteni" on public.mail_messages for select to authenticated
+  using (public.is_staff());
+--
+-- PŘIŘAZENÍ ADRES (po založení schránek a účtů správců; konkrétní adresy nechte v souboru *.local.sql):
+--   insert into public.mail_accounts (address, display_name, shared)
+--     values ('info@cashauto.cz', 'CashAuto', true);
+--   insert into public.mail_accounts (address, user_id, display_name, signature)
+--     select 'jmeno@cashauto.cz', id, 'Jméno Příjmení | CashAuto', E'Jméno Příjmení\nCashAuto · Habitanti mining s.r.o.\n+420 …'
+--     from auth.users where email = 'prihlasovaci@email.cz';
 
 -- =========================================================================
 -- PRVNÍ SPRÁVCE: nejdřív si na webu založte běžný účet (prihlaseni.html → Nový účet),

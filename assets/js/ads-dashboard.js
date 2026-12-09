@@ -30,7 +30,7 @@
   var CAMPAIGNS = [
     ["meta", "auto", "CashAuto — potenciální zákazníci (široké B2B)", 900, 14, 0.011, 0.021], ["meta", "auto", "CashAuto — remarketing kalkulačky", 320, 9, 0.019, 0.046],
     ["meta", "agro", "AgroCash — potenciální zákazníci", 420, 16, 0.009, 0.018], ["meta", "tech", "TechCash — potenciální zákazníci", 480, 17, 0.010, 0.017],
-    ["google", "auto", "CashAuto — Search: dočasný výkup", 1100, 22, 0.058, 0.052], ["google", "auto", "CashAuto — Search: faktury po splatnosti", 520, 15, 0.034, 0.024],
+    ["google", "auto", "CashAuto — Search: výkup se zpětným odkupem", 1100, 22, 0.058, 0.052], ["google", "auto", "CashAuto — Search: faktury po splatnosti", 520, 15, 0.034, 0.024],
     ["google", "auto", "Značka CashAuto", 140, 5, 0.240, 0.110], ["google", "agro", "AgroCash — Search", 380, 19, 0.047, 0.041], ["google", "tech", "TechCash — Search", 460, 24, 0.044, 0.038],
     ["google", "all", "Performance Max — tři řady", 600, 12, 0.016, 0.019],
     ["tiktok", "auto", "CashAuto — návštěvnost", 260, 6, 0.008, 0.006], ["tiktok", "agro", "AgroCash — návštěvnost", 120, 7, 0.007, 0.005], ["tiktok", "tech", "TechCash — návštěvnost", 140, 7, 0.007, 0.005],

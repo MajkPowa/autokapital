@@ -10,7 +10,7 @@
   }
 })(typeof window === "undefined" ? null : window, function () {
   "use strict";
-  var channels = { off: "Vypnuto", email: "E-mail", sms: "SMS", push: "Push" };
+  var channels = { off: "Vypnuto", email: "E-mail" };
   var allowedDays = [1, 3, 7, 14];
 
   function normalizeSettings(value) {
@@ -142,7 +142,7 @@
       event.preventDefault();
       try {
         win.localStorage.setItem(storageKey, JSON.stringify(readForm()));
-        status.textContent = "Nastavení uloženo pouze v tomto prohlížeči. E-mail, SMS ani push se neodesílají.";
+        status.textContent = "Nastavení uloženo pouze v tomto prohlížeči. Upozornění se v ukázce neodesílají.";
       } catch (error) {
         status.textContent = "Prohlížeč nepovolil uložení. Náhled funguje, ale nastavení se po obnovení stránky neuchová.";
       }

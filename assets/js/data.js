@@ -1,6 +1,6 @@
 /* =========================================================================
-   CashAuto — Mock data layer (B2B · dočasný výkup vozu se zpětným odkupem — pro podnikatele)
-   Exposes window.AK with demo data (CZ). NENÍ úvěr — výkupní cena + měsíční
+   CashAuto — Mock data layer (B2B · výkup vozu se zpětným odkupem — pro podnikatele)
+   Exposes window.AK with demo data (CZ): výkupní cena + měsíční
    rezervační poplatek (4 % z hodnoty vozu) + cena zpětného odkupu.
    ========================================================================= */
 window.AK = (function () {
@@ -15,10 +15,10 @@ window.AK = (function () {
     segment: "OSVČ / živnostník",
   };
 
-  // Active case (drives the client portal) — dočasný výkup se zpětným odkupem
+  // Active case (drives the client portal) — výkup se zpětným odkupem
   const activeCase = {
     id: "AK-2026-04812",
-    product: "Dočasný výkup",
+    product: "Výkup se zpětným odkupem",
     status: "Aktivní · auto používáte",
     statusKind: "success",
     marketValue: 300000,     // odhad hodnoty vozu
@@ -45,17 +45,17 @@ window.AK = (function () {
     owners: 2,
     stk: "platná do 3/2027",
     insurance: "Povinné ručení, platné",
-    role: "Vlastník: CashAuto · Provozovatel: Jan Novák (OSVČ, IČO 76522901)",
+    role: "Vlastník: Habitanti mining s.r.o. · Provozovatel: Jan Novák (OSVČ, IČO 76522901)",
     photos: 6,
     conditionScore: 82,
   };
 
-  // Client process tracker — 7 fází CRM (lead → call → scoring → technik → schválení → pojištění → přepis/podpis)
+  // Client process tracker — 7 fází CRM (lead → call → posouzení → technik → schválení → pojištění → přepis/podpis)
   // + aftersales (užívání, zpětný odkup)
   const processSteps = [
     { title: "1 · Žádost přijata", meta: "18. 3. 2026 · online formulář", state: "done" },
     { title: "2 · Telefonát — ověření údajů", meta: "18. 3. 2026 · 14 minut", state: "done" },
-    { title: "3 · Scoring a orientační nabídka", meta: "19. 3. 2026 · výkup 210 000 Kč", state: "done" },
+    { title: "3 · Posouzení žádosti a orientační nabídka", meta: "19. 3. 2026 · výkup 210 000 Kč", state: "done" },
     { title: "4 · Návštěva technika", meta: "23. 3. 2026 · prohlídka vozu u vás", state: "done" },
     { title: "5 · Schválení výkupu", meta: "24. 3. 2026", state: "done" },
     { title: "6 · Pojištění vozidla", meta: "25. 3. 2026 · převod pojištění", state: "done" },
@@ -74,20 +74,20 @@ window.AK = (function () {
 
   const documents = [
     { name: "Kupní smlouva na vozidlo", meta: "PDF · 25. 3. 2026", kind: "Smlouva", signed: true },
-    { name: "Předávací protokol", meta: "PDF · 26. 3. 2026", kind: "Protokol", signed: true },
-    { name: "Smlouva o užívání vozidla", meta: "PDF · 25. 3. 2026", kind: "Smlouva", signed: true },
-    { name: "Smlouva o zpětném odkupu (opce)", meta: "PDF · 25. 3. 2026", kind: "Odkup", signed: true },
-    { name: "Ceník rezervačního poplatku", meta: "PDF · 24. 3. 2026", kind: "Ceník", signed: false },
+    { name: "Předávací protokol ke kupní smlouvě", meta: "PDF · 26. 3. 2026", kind: "Protokol", signed: true },
+    { name: "Smlouva o výpůjčce", meta: "PDF · 25. 3. 2026", kind: "Smlouva", signed: true },
+    { name: "Předávací protokol k výpůjčce", meta: "PDF · 26. 3. 2026", kind: "Protokol", signed: true },
+    { name: "Smlouva o právu zpětné koupě", meta: "PDF · 25. 3. 2026", kind: "Odkup", signed: true },
     { name: "Informační dokument pro klienta", meta: "PDF · 24. 3. 2026", kind: "Informace", signed: false },
   ];
 
   // Provozovatel služby (stejné údaje jako patička webu v shell.js a stránka Férovost) — plní se do šablon smluv a e-mailů
   const operator = { brand: "CashAuto", name: "Habitanti mining s.r.o.", ico: "09828524", dic: "CZ09828524", seat: "Kaprova 42/14, Staré Město, 110 00 Praha 1",
-    reg: "zapsaná v obchodním rejstříku vedeném Městským soudem v Praze, oddíl C, vložka 343120", email: "info@cashauto.cz", phone: "800 123 456", web: "cashauto.cz" };
+    reg: "zapsaná v obchodním rejstříku vedeném Městským soudem v Praze, oddíl C, vložka 343120", email: "info@cashauto.cz", phone: "773 280 222", web: "cashauto.cz" };
 
   // ----- Admin data (podnikatelé a firmy, model výkupu) -----
   // CRM pipeline — 7 fází dle interního reportu:
-  // 1 lead → 2 call → 3 scoring → 4 návštěva technikem → 5 schválení → 6 pojištění → 7 přepis & podpis (hotovo)
+  // 1 lead → 2 call → 3 posouzení → 4 návštěva technikem → 5 schválení → 6 pojištění → 7 přepis & podpis (hotovo)
   // line: auto (výchozí, 70 % / 4 %) · agro (65 % / 3 %) · tech (65 % / 3,5 %); IČO u řad agro a tech má záměrně neplatnou kontrolní číslici
   const pipeline = [
     { key: "lead", label: "1 · Nový lead", items: [
@@ -101,7 +101,7 @@ window.AK = (function () {
       { id: "AK-5098", name: "Marešová Úklid s.r.o.", ico: "04578123", car: "Škoda Fabia", vykup: 91000, fee: 5200, segment: "C3", channel: "GA/PPC", risk: "low", city: "Hradec Králové", contact: "Lenka Marešová", email: "maresova@example.com", year: 2016, km: 98000 },
       { id: "TC-3017", line: "tech", name: "Beneš Transport s.r.o.", ico: "15271602", car: "DAF XF 480", vykup: 1170000, fee: 63000, segment: "tahač", channel: "Facebook", risk: "low", city: "Mladá Boleslav", contact: "Ondřej Beneš", email: "benes.transport@example.com", year: 2019, km: 615000 },
     ]},
-    { key: "scoring", label: "3 · Scoring", items: [
+    { key: "scoring", label: "3 · Posouzení", items: [
       { id: "AK-5095", name: "Tomáš Král — OSVČ", ico: "72891445", car: "Ford Focus", vykup: 133000, fee: 7600, segment: "C3", channel: "Instagram", risk: "med", city: "Liberec", contact: "Tomáš Král", email: "tomas.kral@example.com", year: 2016, km: 142000 },
       { id: "AK-5089", name: "Procházková Catering — OSVČ", ico: "69102887", car: "Kia Ceed", vykup: 154000, fee: 8800, segment: "C3", channel: "Retention/CRM", risk: "low", city: "Ostrava", contact: "Jana Procházková", email: "prochazkova@example.com", year: 2018, km: 87000 },
       { id: "AG-2041", line: "agro", name: "Farma Dvořák s.r.o.", ico: "16246911", car: "John Deere 6130R", vykup: 975000, fee: 45000, segment: "traktor", channel: "GA/PPC", risk: "low", city: "Třebíč", contact: "Václav Dvořák", email: "farma.dvorak@example.com", year: 2018, km: 4100 },
@@ -128,7 +128,7 @@ window.AK = (function () {
 
   // Segmentace PŘÍPADŮ dle parametrů vozidla (hodnota, stáří, stav) — klienti jsou podnikatelé (OSVČ/firmy)
   // Rezervační poplatek = % z ODHADNÍ HODNOTY vozu měsíčně (stejný základ jako veřejná sazba 4 %).
-  // Core business C1–C3 = základní sazba 4 %; segmenty A/B mají nižší sazbu + strop; segment E nevykupujeme.
+  // Core business C1–C3 = základní sazba 4 %; segmenty A/B mají nižší sazbu + strop.
   const segments = [
     { key: "A",  label: "A · Prémiové vozy (nad 900 tis. Kč)",   feePct: "3 %",   cap: "strop 12 000 Kč", share: "1 %",  note: "Vysoká hodnota vozu — absolutní výše poplatku roste rychle, proto strop.", tone: "prémiová, diskrétní péče", channels: "LinkedIn, remarketing na prémiová publika" },
     { key: "B",  label: "B · Vyšší třída (600–900 tis. Kč)",     feePct: "3,5 %", cap: "strop 15 000 Kč", share: "2 %",  note: "Bonitní případy, nízké riziko — komfort a rychlost.", tone: "profesionální", channels: "LinkedIn, remarketing" },
@@ -150,7 +150,7 @@ window.AK = (function () {
 
   const riskAlerts = [
     { kind: "warning", title: "Chybí doklad o vlastnictví vozidla", meta: "AK-5095 · Tomáš Král", action: "Vyžádat doklad" },
-    { kind: "danger", title: "Rezervační poplatek po splatnosti", meta: "AK-4655 · 3 dny · 6 900 Kč", action: "Nabídnout řešení" },
+    { kind: "danger", title: "Rezervační poplatek neuhrazen", meta: "AK-4655 · 3 dny · 6 900 Kč", action: "Kontaktovat klienta" },
     { kind: "warning", title: "Blíží se konec lhůty pro zpětný odkup", meta: "AK-4790 · Horáková Krejčovství — OSVČ", action: "Kontaktovat klienta" },
     { kind: "info", title: "Nahrán nový doklad — čeká na ověření", meta: "AK-5089 · technický průkaz", action: "Ověřit dokument" },
     { kind: "danger", title: "Vozidlo zatížené zástavou / leasingem", meta: "AK-5070 · nutná ruční kontrola", action: "Eskalovat" },
@@ -214,11 +214,11 @@ window.AK = (function () {
     { key: "contracts", label: "Uzavřená smlouva" },
   ];
 
-  // ----- Aftersales data (po podpisu: poplatky, prodloužení, odkupy, remarketing, retention) -----
+  // ----- Aftersales data (po podpisu: poplatky, prodloužení, odkupy, prodej vozů, péče o klienty) -----
   const aftersalesCases = [
     { id: "AK-4812", client: "Jan Novák — OSVČ", car: "Škoda Octavia", spz: "5AK 4812", vykup: 210000, fee: 12000, feeState: "Uhrazeno", months: 2, buyback: 210000, phase: "Aktivní užívání", risk: "low" },
     { id: "AK-4790", client: "Horáková Krejčovství — OSVČ", car: "Toyota Yaris", spz: "2BX 9920", vykup: 105000, fee: 6000, feeState: "Splatné za 5 dní", months: 4, buyback: 105000, phase: "Aktivní užívání", risk: "low" },
-    { id: "AK-4655", client: "Fiala Instalatérství — OSVČ", car: "Ford Mondeo", spz: "8GH 2214", vykup: 120000, fee: 6900, feeState: "3 dny po splatnosti", months: 3, buyback: 120000, phase: "Upomínka", risk: "high" },
+    { id: "AK-4655", client: "Fiala Instalatérství — OSVČ", car: "Ford Mondeo", spz: "8GH 2214", vykup: 120000, fee: 6900, feeState: "Neuhrazeno 3 dny", months: 3, buyback: 120000, phase: "Připomenutí", risk: "high" },
     { id: "AK-4703", client: "Malá Grafika — OSVČ", car: "VW Golf", spz: "4JK 7731", vykup: 145000, fee: 8300, feeState: "Uhrazeno", months: 5, buyback: 145000, phase: "Žádost o odkup", risk: "low" },
     { id: "AK-4503", client: "Veselý Servis s.r.o.", car: "Renault Mégane", spz: "7CD 1180", vykup: 125000, fee: 7200, feeState: "—", months: 6, buyback: 125000, phase: "Odkoupeno zpět", risk: "low" },
   ];
@@ -228,7 +228,7 @@ window.AK = (function () {
     { id: "AK-4762", client: "Urbanová Kadeřnictví — OSVČ", car: "Kia Rio", buyback: 96000, requested: "20. 6. 2026", state: "Přepis dokončen", next: "Předat vůz + protokol, uzavřít případ" },
   ];
   const remarketingCars = [
-    { spz: "3EF 4521", model: "VW Tiguan 2.0 TDI", year: 2017, km: 168000, price: 315000, state: "Inzerováno", note: "právo odkupu zaniklo 4/2026" },
+    { spz: "3EF 4521", model: "VW Tiguan 2.0 TDI", year: 2017, km: 168000, price: 315000, state: "Inzerováno", note: "právo zpětné koupě zaniklo 4/2026" },
     { spz: "9LM 0083", model: "Peugeot 308 SW", year: 2016, km: 190000, price: 129000, state: "Příprava k prodeji", note: "čištění + STK" },
     { spz: "1NP 6612", model: "Hyundai Tucson", year: 2018, km: 141000, price: 289000, state: "Rezervace kupce", note: "záloha přijata" },
   ];
@@ -243,14 +243,14 @@ window.AK = (function () {
 
   // B2B FAQ (podnikatelé a firmy) (model výkupu)
   const faqs = [
-    { q: "Pro koho je služba určená?", a: "Výhradně pro podnikatele a firmy — OSVČ, živnostníky a společnosti s IČO, které vůz používají pro podnikání. Spotřebitelům službu neposkytujeme." },
+    { q: "Pro koho je služba určená?", a: "Výhradně pro podnikatele a firmy — OSVČ, živnostníky a společnosti s IČO, které mají vůz v obchodním majetku a používají ho pro podnikání." },
     { q: "Musím mít IČO?", a: "Ano. Služba je určena podnikatelům — v žádosti uvádíte IČO (OSVČ nebo firmy) a u společností ověřujeme oprávnění jednat." },
-    { q: "Mohu auto dál používat pro práci?", a: "Ano. Po výkupu je vlastníkem CashAuto, vy jste provozovatel a vůz dál používáte pro podnikání podle smlouvy o užívání vozidla — zakázky, materiál, klienti." },
-    { q: "Kdo bude vlastníkem vozidla?", a: "Po výkupu je vlastníkem CashAuto. Vy zůstáváte provozovatelem a máte předem sjednanou možnost zpětného odkupu za podmínek uvedených ve smlouvě." },
+    { q: "Mohu auto dál používat pro práci?", a: "Ano. Po výkupu je vlastníkem Habitanti mining s.r.o., která službu CashAuto provozuje; vy jste provozovatel a vůz dál užíváte pro podnikání podle smlouvy o výpůjčce — zakázky, materiál, klienti." },
+    { q: "Kdo bude vlastníkem vozidla?", a: "Po výkupu je vlastníkem Habitanti mining s.r.o. — společnost, se kterou uzavíráte kupní smlouvu. Vy zůstáváte provozovatelem a máte předem sjednanou možnost zpětného odkupu za podmínek uvedených ve smlouvě." },
     { q: "Jak funguje zpětný odkup?", a: "Cenu i podmínky zpětného odkupu máte uvedené ve smlouvě předem. Možnost odkupu si držíte úhradou měsíčního rezervačního poplatku a odkup zahájíte kdykoliv v klientské zóně." },
-    { q: "Co je měsíční rezervační poplatek?", a: "Poplatek za rezervaci možnosti zpětného odkupu a správu smlouvy — 4 % z odhadní hodnoty vozu měsíčně. Přesnou částku v Kč vidíte vždy před podpisem a jde o daňově uznatelný provozní náklad (posuďte s účetním)." },
-    { q: "Co když poplatek nezaplatím?", a: "Možnost zpětného odkupu je vázaná na řádnou úhradu poplatku. Okamžik, kdy právo na odkup zaniká, máte jasně uvedený ve smlouvě — ozvěte se nám prosím včas, hledáme řešení." },
-    { q: "Kdo platí pojištění, servis a STK?", a: "Podmínky užívání (pojištění, servis, pokuty, škody, STK i případné limity nájezdu) jsou jasně uvedené ve smlouvě o užívání vozidla." },
+    { q: "Co je měsíční rezervační poplatek?", a: "Poplatek za rezervaci možnosti zpětného odkupu a správu smlouvy — 4 % z odhadní hodnoty vozu měsíčně. Přesnou částku v Kč vidíte vždy před podpisem; daňové dopady posuďte se svým účetním." },
+    { q: "Co když poplatek nezaplatím?", a: "Právo zpětné koupě zaniká při neuhrazení dvou poplatků, při exekuci či insolvenci nebo při závažném porušení smluvních podmínek. Pokud očekáváte potíže s platbou, ozvěte se nám včas – termíny máte jasně uvedené ve smlouvě." },
+    { q: "Kdo platí pojištění, servis a STK?", a: "Pojištění a provoz vozu hradíte stejně jako dosud. Podmínky užívání (pojištění, servis, pokuty, škody a STK) jsou jasně uvedené ve smlouvě o výpůjčce." },
     { q: "Je služba dostupná každému podnikateli?", a: "Ne. Vykupujeme jen vozidla, která projdou ověřením stavu a dokumentů, a každou žádost posuzujeme individuálně. Výkup neslibujeme všem." },
     { q: "Co když je auto v leasingu nebo úvěru?", a: "Uveďte to prosím hned na začátku — zatížení vozu posuzujeme individuálně; někdy řešení existuje, jindy ne." },
   ];
@@ -260,7 +260,7 @@ window.AK = (function () {
     { name: "1 měsíc", months: 1, tagline: "Krátká rezervace", use: "Když chcete vůz odkoupit zpět brzy.", highlight: false },
     { name: "3 měsíce", months: 3, tagline: "Nejoblíbenější", use: "Vyvážené řešení pro překlenutí období.", highlight: true },
     { name: "6 měsíců", months: 6, tagline: "Delší rezervace", use: "Více času na zpětný odkup.", highlight: false },
-    { name: "12 měsíců", months: 12, tagline: "Nejdelší rezervace", use: "Maximální časový prostor.", highlight: false },
+    { name: "12 měsíců", months: 12, tagline: "Roční rezervace", use: "Když potřebujete delší časový prostor.", highlight: false },
   ];
 
   // Ukázkový příklad výkupu (transparentní rozpad — v Kč)
@@ -321,20 +321,6 @@ window.AK = (function () {
     },
   };
 
-  // ----- Rádce (blog) — index článků; soubory žijí v /blog/<slug>.html -----
-  const articles = [
-    { slug: "euro-7-hodnota-firemniho-vozu", title: "Euro 7 a hodnota firemního vozu: co ověřit před prodejem", excerpt: "Ověřené termíny Euro 7, ocenění stávajícího auta a plán obnovy flotily bez nepodložených předpovědí cen.", cover: "/assets/img/blog-oceneni.webp", tag: "Oceňování", vertical: "auto", date: "2026-09-29", read: 6 },
-    { slug: "docasny-vykup-majetku-a-spotrebitelsky-uver", title: "Dočasný výkup firemního majetku a spotřebitelský úvěr: rozdíly a rizika", excerpt: "Převod vlastnictví, celkové náklady a rizika zpětného odkupu. Proč samotné IČO neurčuje právní povahu obchodu.", cover: "/assets/img/blog-srovnani.webp", tag: "Rozhodování", vertical: "auto", date: "2026-09-29", read: 6 },
-    { slug: "insolvence-odberatele-cash-flow-podnikatele", title: "Insolvence odběratele: jak postupovat a přepočítat cash flow firmy", excerpt: "Ověření řízení, přihlášení pohledávky a provozní plán bez nejistého inkasa. Rozdíl mezi výpadkem příjmů a vlastním úpadkem.", cover: "/assets/img/blog-cashflow.webp", tag: "Cash flow", vertical: "auto", date: "2026-09-29", read: 6 },
-    { slug: "docasny-vykup-vozu-jak-to-funguje", title: "Dočasný výkup vozu se zpětným odkupem: jak to funguje krok za krokem", excerpt: "Sedm kroků od formuláře k penězům na firemním účtu — a co přesně podepisujete. Průvodce pro OSVČ a firmy.", cover: "/assets/img/story-technik.webp", tag: "Průvodce", vertical: "auto", date: "2026-09-02", read: 7 },
-    { slug: "kolik-stoji-docasny-vykup-rezervacni-poplatek", title: "Kolik stojí dočasný výkup? Rezervační poplatek srozumitelně (příklad v Kč)", excerpt: "Tři čísla, která rozhodují: výkupní cena, měsíční rezervační poplatek a cena zpětného odkupu. Na příkladu vozu za 300 000 Kč.", cover: "/assets/img/blog-ucetni.webp", tag: "Ceny a poplatky", vertical: "auto", date: "2026-09-04", read: 6 },
-    { slug: "cash-flow-osvc-faktury-po-splatnosti", title: "Cash flow OSVČ: 7 způsobů, jak překlenout faktury po splatnosti", excerpt: "Zálohy, skonto, faktoring, kontokorent, prodej majetku nebo dočasný výkup vozu — srovnání pro živnostníky a malé firmy.", cover: "/assets/img/blog-cashflow.webp", tag: "Cash flow", vertical: "auto", date: "2026-09-06", read: 8 },
-    { slug: "prodat-firemni-auto-nebo-docasny-vykup", title: "Prodat firemní auto, nebo ho dočasně vykoupit? Srovnání pro podnikatele", excerpt: "Prodej natrvalo uvolní kapitál, ale bere pracovní nástroj. Kdy dává smysl dočasný výkup se zpětným odkupem — a kdy ne.", cover: "/assets/img/blog-srovnani.webp", tag: "Rozhodování", vertical: "auto", date: "2026-09-08", read: 6 },
-    { slug: "jak-se-ocenuje-firemni-vuz-vykupni-cena", title: "Jak se oceňuje firemní vůz: co ovlivňuje výkupní cenu", excerpt: "Stáří, nájezd, stav, servisní historie, výbava a obchodovatelnost. Co technik kontroluje a jak zvýšit výkupní cenu.", cover: "/assets/img/blog-oceneni.webp", tag: "Oceňování", vertical: "auto", date: "2026-09-09", read: 6 },
-    { slug: "agrocash-penize-ze-zemedelske-techniky-pred-sezonou", title: "Peníze ze zemědělské techniky před sezónou: jak AgroCash funguje pro farmy", excerpt: "Osivo, hnojiva, nafta a náhradní díly se platí na jaře, tržby přijdou po sklizni. Jak dočasný výkup traktoru překlene sezónní mezeru.", cover: "/assets/img/blog-agro-sezona.webp", tag: "AgroCash", vertical: "agro", date: "2026-09-10", read: 7 },
-    { slug: "techcash-splatnost-faktur-dopravci", title: "Splatnost faktur 60–90 dní: jak dopravci udrží kamiony v pohybu", excerpt: "Nafta, mýto, AdBlue, pneumatiky a mzdy řidičů se platí hned, spediční faktury chodí za tři měsíce. Jak TechCash pomáhá překlenout mezeru.", cover: "/assets/img/blog-tech-faktury.webp", tag: "TechCash", vertical: "tech", date: "2026-09-10", read: 7 },
-    { slug: "danove-souvislosti-docasneho-vykupu-osvc-sro", title: "Daňové a účetní souvislosti dočasného výkupu pro OSVČ a s.r.o.", excerpt: "Výkupní cena jako příjem, rezervační poplatek jako náklad, zpětný odkup jako nová pořizovací cena. Co probrat s účetním, než podepíšete.", cover: "/assets/img/blog-ucetni.webp", tag: "Účetnictví", vertical: "auto", date: "2026-09-10", read: 7 },
-  ];
 
   return {
     user, activeCase, vehicle, processSteps, payments, documents,
@@ -343,6 +329,6 @@ window.AK = (function () {
     segments, typicalClient,
     reportMonths, channelReport, reportRows,
     aftersalesCases, buybackRequests, remarketingCars, retentionCampaigns,
-    verticals, articles,
+    verticals,
   };
 })();
