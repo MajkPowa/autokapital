@@ -48,6 +48,7 @@
       : /already registered|user_already_exists/i.test(raw + code) ? "Účet s tímto e-mailem už existuje. Přihlaste se, nebo si nechte poslat nové heslo."
       : /not confirmed|email_not_confirmed/i.test(raw + code) ? "E-mail ještě není potvrzený. Klikněte na odkaz, který jsme vám poslali."
       : /weak|should be at least|weak_password/i.test(raw + code) ? "Heslo je příliš slabé. Zvolte delší heslo s písmeny i číslicemi."
+      : /sending .*email|not authorized|email_address_not_authorized|smtp/i.test(raw + code) ? "Potvrzovací e-mail se teď nepodařilo odeslat. Zkuste to prosím později, nebo nám zavolejte na 773 280 222."
       : status === 429 || /rate limit|over_.*rate/i.test(raw + code) ? "Příliš mnoho pokusů. Zkuste to prosím za chvíli."
       : status === 401 || status === 403 ? "K tomuto kroku nemáte oprávnění, nebo přihlášení vypršelo. Přihlaste se znovu."
       : "Něco se nepovedlo (" + status + "). Zkuste to prosím znovu.";
@@ -130,6 +131,11 @@
       return (current ? token().then(go) : go()).then(function () { return true; });
     },
     listCases: function () {
+      // klient: jen přehled svých případů přes funkci my_cases (bez interních poznámek); správce: celá tabulka
+      if (!current || current.role !== "staff") {
+        return token().then(function (t) { return sb("/rest/v1/rpc/my_cases", { method: "POST", token: t, body: {} }); })
+          .then(function (rows) { return (rows || []).map(function (r) { return { id: r.id, line: r.line || "auto", _stage: r.stage, _created: r.created_at, car: r.car || "", vykup: r.vykup || 0, fee: r.fee || 0 }; }); });
+      }
       return token().then(function (t) { return sb("/rest/v1/cases?select=id,stage,position,line,data,created_at&order=position.asc,created_at.desc", { token: t }); })
         .then(function (rows) { return (rows || []).map(function (r) { return Object.assign({}, r.data || {}, { id: r.id, line: r.line || "auto", _stage: r.stage, _pos: r.position, _created: r.created_at }); }); });
     },
