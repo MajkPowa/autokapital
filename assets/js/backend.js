@@ -136,11 +136,29 @@
     saveCases: function (rows) {
       if (!rows.length) return Promise.resolve(true);
       return token().then(function (t) { return sb("/rest/v1/cases?on_conflict=id", { method: "POST", token: t, prefer: "resolution=merge-duplicates,return=minimal", body: rows }); }).then(function () { return true; });
+    },
+    // ---- pošta: adresy, ze kterých smí přihlášený správce psát, odeslání přes serverovou funkci, přehled odeslaných
+    mailAccounts: function () {
+      return token().then(function (t) { return sb("/rest/v1/mail_accounts?select=address,display_name,signature,shared&order=shared.asc,address.asc", { token: t }); }).then(function (r) { return r || []; });
+    },
+    listMail: function () {
+      return token().then(function (t) { return sb("/rest/v1/mail_messages?select=id,created_at,sender_name,from_address,to_address,cc,subject,body,case_id,status,error&order=created_at.desc&limit=200", { token: t }); }).then(function (r) { return r || []; });
+    },
+    sendMail: function (m) {
+      return token().then(function (t) {
+        return fetch(BASE + "/functions/v1/send-mail", { method: "POST", headers: { apikey: CFG.supabaseAnonKey, Authorization: "Bearer " + t, "Content-Type": "application/json" }, body: JSON.stringify(m) })
+          .then(function (r) {
+            return r.json().catch(function () { return null; }).then(function (j) {
+              if (r.ok && j && j.ok) return j;
+              throw fail((j && j.error) || (r.status === 404 ? "Odesílání pošty ještě není na serveru zapnuté (funkce send-mail)." : "E-mail se nepodařilo odeslat (" + r.status + ")."), "mail");
+            });
+          }, function () { throw fail("Nepodařilo se spojit se serverem. E-mail nebyl odeslán.", "network"); });
+      });
     }
   };
 
   // ======================================================================= UKÁZKOVÝ REŽIM
-  var UKEY = "ak_demo_users", DKEY = "ak_demo_session", AKEY = "ak_demo_applications";
+  var UKEY = "ak_demo_users", DKEY = "ak_demo_session", AKEY = "ak_demo_applications", MKEY = "ak_demo_mail";
   var SAMPLE = {
     client: { user: { id: "demo-client", email: "jan.novak@example.com" }, profile: { name: "Jan Novák", company: "Jan Novák — elektroinstalace", ico: "76522901", phone: "" }, role: "client", sample: true },
     staff: { user: { id: "demo-staff", email: "spravce@example.com" }, profile: { name: "Ukázkový správce", company: "CashAuto", ico: "", phone: "" }, role: "staff", sample: true }
@@ -206,7 +224,19 @@
       return Promise.resolve((ls.get(AKEY) || []).filter(function (c) { return current.role === "staff" || String(c.email || "").toLowerCase() === mine; })
         .map(function (c) { var w = where[c.id]; return Object.assign({}, c, w ? w.it : {}, { _stage: w ? w.stage : "lead" }); }));
     },
-    saveCases: function () { return Promise.resolve(true); }
+    saveCases: function () { return Promise.resolve(true); },
+    // pošta v ukázce: nic se neodesílá, zpráva se jen zapíše do přehledu v tomto prohlížeči
+    mailAccounts: function () {
+      var n = (current && current.profile && current.profile.name) || "Správce";
+      return Promise.resolve([{ address: "info@cashauto.cz", display_name: "CashAuto", signature: n + "\nCashAuto · Habitanti mining s.r.o.\ninfo@cashauto.cz · cashauto.cz", shared: true }]);
+    },
+    listMail: function () { return Promise.resolve(ls.get(MKEY) || []); },
+    sendMail: function (m) {
+      var l = ls.get(MKEY) || [];
+      var row = { id: "demo-" + Date.now().toString(36), created_at: new Date().toISOString(), sender_name: (current.profile && current.profile.name) || "", from_address: m.from, to_address: m.to, cc: m.cc || "", subject: m.subject, body: m.body, case_id: m.case_id || "", status: "demo", error: "" };
+      l.unshift(row); ls.set(MKEY, l.slice(0, 100));
+      return Promise.resolve({ ok: true, demo: true, id: row.id });
+    }
   };
 
   // ======================================================================= ROZHRANÍ
@@ -236,8 +266,29 @@
     submitApplication: function (c) { return impl.submitApplication(c); },
     listCases: function () { return impl.listCases(); },
     saveCases: function (rows) { return impl.saveCases(rows); },
-    takeDemoApplications: function () { return LIVE ? [] : demo.takeApplications(); }
+    takeDemoApplications: function () { return LIVE ? [] : demo.takeApplications(); },
+    // ---- pošta (jen správci)
+    mail: {
+      live: LIVE,
+      accounts: function () { return staffOnly() || impl.mailAccounts(); },
+      list: function () { return staffOnly() || impl.listMail(); },
+      send: function (m) {
+        m = m || {};
+        var no = staffOnly(); if (no) return no;
+        var list = function (v) { return String(v || "").split(/[,;\s]+/).filter(Boolean); };
+        var to = list(m.to), cc = list(m.cc), subject = String(m.subject || "").trim(), body = String(m.body || "").replace(/\s+$/, "");
+        if (!validEmail(m.from)) return Promise.reject(fail("Vyberte adresu odesílatele.", "from"));
+        if (!to.length) return Promise.reject(fail("Doplňte e-mail příjemce.", "to"));
+        if (to.concat(cc).some(function (a) { return !validEmail(a); })) return Promise.reject(fail("Některá adresa příjemce není platná.", "to"));
+        if (to.length + cc.length > 10) return Promise.reject(fail("Jedna zpráva může mít nejvýše 10 příjemců.", "to"));
+        if (!subject) return Promise.reject(fail("Doplňte předmět.", "subject"));
+        if (body.length < 2) return Promise.reject(fail("Zpráva je prázdná.", "body"));
+        if (subject.length > 200 || body.length > 20000) return Promise.reject(fail("Zpráva je příliš dlouhá.", "size"));
+        return impl.sendMail({ from: String(m.from).trim().toLowerCase(), to: to.join(", "), cc: cc.join(", "), subject: subject, body: body, case_id: String(m.case_id || "").slice(0, 40) });
+      }
+    }
   };
+  function staffOnly() { return current && current.role === "staff" ? null : Promise.reject(fail("Poštu mohou používat jen přihlášení správci.", "forbidden")); }
   api.ready = impl.init().then(function () { return current; }, function () { return set(null); });
   window.AKbackend = api;
 })();

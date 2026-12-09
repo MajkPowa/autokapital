@@ -61,11 +61,42 @@ Správci si účet nezakládají sami – pozvete je, aby heslo znali jen oni:
 Seznam e-mailů správců do veřejného repozitáře nepatří – SQL s konkrétními adresami si nechte jen u sebe
 (soubory `tools/*.local.sql` git ignoruje).
 
+## Pošta v administraci
+
+Sekce **Pošta** a tlačítko **Odeslat z administrace** v detailu případu posílají e-maily ze schránek na doméně
+cashauto.cz (Seznam Email Profi). V ukázkovém režimu se nic neodesílá, zpráva se jen zapíše do přehledu v prohlížeči.
+
+1. **Schránky** (emailprofi.seznam.cz): napojte doménu `cashauto.cz` (volba „Vlastním doménu“), u registrátora domény
+   nastavte MX záznamy, které vám Email Profi vygeneruje (jsou pro každou doménu jedinečné), a přidejte TXT záznam
+   `v=spf1 include:spf.seznam.cz ~all`. Potom založte schránku `info@cashauto.cz` a jednu schránku pro každého správce.
+   Web běží dál na GitHub Pages — záznamy A/CNAME neměňte.
+2. **Databáze:** tabulky `mail_accounts` a `mail_messages` jsou součástí `tools/supabase-schema.sql`.
+   Adresy přiřaďte správcům podle vzoru na konci části „pošta“ v tomto souboru (konkrétní adresy jen v `*.local.sql`).
+3. **Hesla ke schránkám** uložte jen jako tajnou proměnnou funkce (nikdy do repozitáře ani do `config.js`):
+   ```
+   supabase secrets set MAIL_PASSWORDS='{"info@cashauto.cz":"…","jmeno@cashauto.cz":"…"}'
+   ```
+   Má-li schránka dvoufázové ověření, vytvořte pro ni v nastavení účtu Seznam heslo pro aplikace a použijte to.
+4. **Serverová funkce** (zdroj: `supabase/functions/send-mail/index.ts`):
+   ```
+   supabase login
+   supabase link --project-ref <ref projektu>
+   supabase functions deploy send-mail
+   ```
+5. **Zkouška:** přihlaste se jako správce → Pošta → pošlete zprávu sami sobě. V přehledu Odeslané uvidíte stav;
+   kopie každé zprávy přijde i do schránky odesílatele. Limit je 60 zpráv na správce za hodinu a 10 příjemců na zprávu —
+   nástroj je na běžnou korespondenci s klienty, ne na hromadné rozesílky.
+6. **E-maily přihlašování** (krok 5 výše): stejnou schránku `info@cashauto.cz` nastavte i v Supabase →
+   Authentication → Emails → SMTP (`smtp.seznam.cz`, port 465, uživatel = celá adresa).
+
+Kdo co vidí: správce smí psát jen ze své adresy a ze společné `info@`; přehled odeslaných vidí všichni správci.
+Funkce zatím nebyla vyzkoušená na skutečném projektu — první odeslání proveďte na vlastní adresu.
+
 Videomanuál k administraci je na `manual.html` (odkaz je i v nabídce administrace).
 
 ## Co ostrý režim neřeší (zatím)
 
-- **Odesílání e-mailů z administrace:** šablony se otevírají v poštovním programu správce. Automatické odesílání vyžaduje e-mailovou službu a serverovou funkci.
+- **Doručená pošta v administraci:** administrace e-maily odesílá a eviduje (viz „Pošta v administraci“), ale doručenou poštu nenačítá. Odpovědi klientů čte každý ve své schránce na Seznamu.
 - **Reklamní účty:** dashboard ukazuje ukázková čísla. Skutečné napojení Meta / Google / TikTok / Sklik vyžaduje serverovou funkci s přístupovými tokeny.
 - **Platby, dokumenty a vozidlo v klientské zóně:** zobrazují se jen ukázkovému klientovi; skutečným klientům se ukazuje průběh žádosti a tři čísla.
 - **Ostatní sekce administrace** (Přehled, Měsíční report, Segmenty, Scoring, Vozidla, Platby, Rizika): stále ukázková data.
@@ -75,8 +106,10 @@ Videomanuál k administraci je na `manual.html` (odkaz je i v nabídce administr
 ## Než pustíte reklamu
 
 - [ ] Texty webu odpovídají právnímu posouzení a smluvní dokumentaci; znění smluv dodává advokát (v administraci nejsou).
-- [ ] Skutečné telefonní číslo a e-mail místo `800 123 456` a `info@cashauto.cz` (pokud neplatí).
-- [ ] Zásady zpracování osobních údajů a souhlasy (formulář žádosti, registrace, cookies / měřicí kódy).
+- [x] Skutečné telefonní číslo na webu (+420 773 280 222).
+- [ ] Schránka `info@cashauto.cz` skutečně existuje a přijímá poštu (Seznam Email Profi + MX záznamy).
+- [x] Zásady zpracování osobních údajů (znění advokáta, účinné od 9. 12. 2026), informace o cookies a lišta cookies.
+- [ ] Měřicí a reklamní kódy spouštějte až po souhlasu: `AKconsent.allows("analytics")` / `AKconsent.allows("marketing")` (assets/js/consent.js) a doplňte je do `cookies.html`.
 - [ ] Zpracovatelská smlouva se Supabase (DPA) a záznam o zpracování.
 - [ ] Měřicí kódy a souhlasová lišta, pokud chcete vyhodnocovat kampaně.
 - [ ] Po přejmenování společnosti upravit patičku (`assets/js/shell.js`), stránku Férovost a `AK.operator` v `assets/js/data.js`.

@@ -80,7 +80,7 @@
     auto: '<span class="brand-word"><span class="bw-cash">Cash</span><span class="bw-ink">Auto</span></span>',
   };
 
-  const PHONE = { tel: "+420800123456", label: "800 123 456" };
+  const PHONE = { tel: "+420773280222", label: "773 280 222" };
   // Aktivovat až po dodání ověřeného WhatsApp Business čísla v mezinárodním formátu.
   // Prázdná hodnota nezobrazuje odkaz; demo telefon se pro WhatsApp nepoužívá.
   const WHATSAPP_NUMBER = "";
@@ -225,6 +225,7 @@
             <ul class="footer-links">
               <li><a href="/kontakt.html">Kontakt a údaje o provozovateli</a></li>
               <li><a href="/ochrana-osobnich-udaju.html">Ochrana osobních údajů</a></li>
+              <li><a href="/cookies.html">Cookies</a></li>
               <li><a href="/portal.html">Klientská zóna</a></li>
             </ul>
           </div>
@@ -240,7 +241,7 @@
           </div>
         </div>
         <div class="footer-bottom">
-          <span><strong>Povinné informace:</strong> Službu CashAuto provozuje Habitanti mining s.r.o. · IČO 09828524 · DIČ CZ09828524 · Sídlo a adresa pro doručování: Kaprova 42/14, Staré Město, 110&nbsp;00 Praha&nbsp;1 · zapsaná v obchodním rejstříku vedeném Městským soudem v Praze, oddíl C, vložka 343120 · Tel.: <a href="tel:${PHONE.tel}">+420 ${PHONE.label}</a> · E-mail: <a href="mailto:info@cashauto.cz">info@cashauto.cz</a> · <a href="/kontakt.html#povinne-informace">Kontakt a údaje o provozovateli</a> · <a href="/ochrana-osobnich-udaju.html">Ochrana osobních údajů</a></span>
+          <span><strong>Povinné informace:</strong> Službu CashAuto provozuje Habitanti mining s.r.o. · IČO 09828524 · DIČ CZ09828524 · Sídlo a adresa pro doručování: Kaprova 42/14, Staré Město, 110&nbsp;00 Praha&nbsp;1 · zapsaná v obchodním rejstříku vedeném Městským soudem v Praze, oddíl C, vložka 343120 · Tel.: <a href="tel:${PHONE.tel}">+420 ${PHONE.label}</a> · E-mail: <a href="mailto:info@cashauto.cz">info@cashauto.cz</a> · <a href="/kontakt.html#povinne-informace">Kontakt a údaje o provozovateli</a> · <a href="/ochrana-osobnich-udaju.html">Ochrana osobních údajů</a> · <a href="/cookies.html">Cookies</a> · <a href="#" data-consent-open>Nastavení cookies</a></span>
           <span>Pozor! Tato služba není zdarma — za rezervaci možnosti zpětného odkupu platíte měsíční poplatek.</span>
           <span>© 2026 Habitanti mining s.r.o. — CashAuto, AgroCash a TechCash. Informace na webu nejsou závaznou nabídkou ani právním poradenstvím; podmínky vždy stanoví smlouva. Služba je určena výhradně podnikatelům a firmám s IČO.</span>
         </div>

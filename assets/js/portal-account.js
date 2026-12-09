@@ -12,7 +12,7 @@
   var NB = " ";
   var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
   var czk = function (n) { return Number(n).toLocaleString("cs-CZ").replace(/\s/g, NB) + NB + "Kč"; };
-  var PHONE = (AK.operator && AK.operator.phone) || "800 123 456";
+  var PHONE = (AK.operator && AK.operator.phone) || "773 280 222";
   var I = {
     pay: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.500" y="5" width="19" height="14" rx="2.500"/><path d="M2.500 9.500h19M6 15h4"/></svg>',
     doc: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>',

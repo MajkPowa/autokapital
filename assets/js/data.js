@@ -83,7 +83,7 @@ window.AK = (function () {
 
   // Provozovatel služby (stejné údaje jako patička webu v shell.js a stránka Férovost) — plní se do šablon smluv a e-mailů
   const operator = { brand: "CashAuto", name: "Habitanti mining s.r.o.", ico: "09828524", dic: "CZ09828524", seat: "Kaprova 42/14, Staré Město, 110 00 Praha 1",
-    reg: "zapsaná v obchodním rejstříku vedeném Městským soudem v Praze, oddíl C, vložka 343120", email: "info@cashauto.cz", phone: "800 123 456", web: "cashauto.cz" };
+    reg: "zapsaná v obchodním rejstříku vedeném Městským soudem v Praze, oddíl C, vložka 343120", email: "info@cashauto.cz", phone: "773 280 222", web: "cashauto.cz" };
 
   // ----- Admin data (podnikatelé a firmy, model výkupu) -----
   // CRM pipeline — 7 fází dle interního reportu:
