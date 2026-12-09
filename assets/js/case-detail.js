@@ -5,7 +5,8 @@
    - Smlouvy: podklady s údaji případu (strany, předmět, částky); náhled, tisk / PDF, stažení pro Word, stavy.
      Znění smluv v administraci není — dodává je advokát a klient je dostává mimo web.
    - E-maily ze šablon: náhled, úprava, otevření v poštovním programu (mailto), kopírování.
-     Administrace sama e-maily neodesílá (není napojená na e-mailovou službu).
+     E-mail lze odeslat přímo z administrace (admin-mail.js; v ukázce se jen zapíše do Pošty),
+     nebo otevřít v poštovním programu správce.
    - Automatizace: při přesunu do fáze se e-mail sám připraví do fronty a ve fázi Schválení
      se připraví podklady pro smluvní dokumentaci.
    Vyžaduje kanban.js (window.AKkanban) a admin-line.js (window.AKline).
@@ -304,7 +305,7 @@
       '<div class="cd-field"><label for="cdm_s">Předmět</label><input id="cdm_s" type="text" value="' + esc(subj) + '" data-m="subject"' + (ro ? " readonly" : "") + " /></div>" +
       '<div class="cd-field"><label for="cdm_b">Text</label><textarea id="cdm_b" rows="14" data-m="body"' + (ro ? " readonly" : "") + ">" + esc(body) + "</textarea></div></div>" +
       (t.key === "smlouvy" ? '<p class="cd-fine">Přílohy se nepřikládají samy: dokumenty uložte ze záložky Smlouvy (Tisk / uložit PDF) a přiložte je v poštovním programu.</p>' : "") +
-      '<div class="cd-viewbar cd-tools">' + btn("btn-primary", "mail-send", "Otevřít v e-mailu") + btn("btn-ghost", "mail-copy", "Kopírovat text") + (ro ? "" : btn("btn-ghost", "mail-done", "Označit jako odeslané")) + "</div>";
+      '<div class="cd-viewbar cd-tools">' + (ro || !window.AKmail ? "" : btn("btn-primary", "mail-direct", "Odeslat z administrace")) + btn(ro || !window.AKmail ? "btn-primary" : "btn-ghost", "mail-send", "Otevřít v e-mailu") + btn("btn-ghost", "mail-copy", "Kopírovat text") + (ro ? "" : btn("btn-ghost", "mail-done", "Označit jako odeslané")) + "</div>";
   }
   function viewTpl(key) {
     var t = tplByKey(key), x = tplText(t);
@@ -387,6 +388,24 @@
     if (a === "mail-open") { var mm = it.mails[+b.dataset.i]; ui.view = { type: "mail", tpl: mm.tpl, i: +b.dataset.i }; return fill(ui.id); }
     if (a === "mail-drop") { var d0 = it.mails.splice(+b.dataset.i, 1)[0]; act(it, "mail", "Připravený e-mail zahozen: " + (tplByKey(d0.tpl) || {}).name); return refresh(true); }
     if (a === "mail-copy") { var v1 = mailVals(); return copy(v1.subject + "\n\n" + v1.body); }
+    if (a === "mail-direct") {
+      var M = window.AKmail, vd = mailVals(), td = tplByKey(ui.view.tpl), cid = ui.id, vi = ui.view.i, from = M && M.from();
+      if (!vd.to) { K.toast("Doplňte e-mail příjemce"); return; }
+      if (!from) { K.toast("Nemáte přiřazenou adresu pro odesílání — viz sekce Pošta"); return; }
+      if (!window.confirm((M.live ? "Odeslat e-mail na " : "Ukázka (nic se neodešle). Zapsat e-mail pro ") + vd.to + " z adresy " + from + "?")) return;
+      var sig = M.signature(), text = sig && vd.body.indexOf(sig) < 0 ? vd.body.replace(/\s+$/, "") + "\n\n" + sig : vd.body;
+      b.disabled = true;
+      M.send({ from: from, to: vd.to, subject: vd.subject, body: text, case_id: cid }).then(function (r) {
+        var f = K.find(cid); if (!f) return;
+        var t0 = f.item;
+        if (r.demo) { act(t0, "mail", "Ukázka: e-mail „" + td.name + "“ zapsán do Pošty (neodeslán)"); K.toast("Ukázka: e-mail se neodeslal, je zapsaný v sekci Pošta"); K.touch(cid); b.disabled = false; return; }
+        var i2 = vi; if (i2 == null) { t0.mails.unshift({ tpl: td.key, s: "queued", at: stamp(), how: "ručně" }); i2 = 0; }
+        Object.assign(t0.mails[i2], { s: "sent", at: stamp(), subject: vd.subject, body: text });
+        act(t0, "mail", "E-mail „" + td.name + "“ odeslán z administrace (" + vd.to + ")");
+        K.toast("E-mail odeslán"); if (ui.id === cid) { ui.view = null; refresh(true); } else K.touch(cid);
+      }, function (err) { b.disabled = false; K.toast(err.message); });
+      return;
+    }
     if (a === "mail-send" || a === "mail-done") {
       var v = mailVals(), t2 = tplByKey(ui.view.tpl);
       if (a === "mail-send") {
