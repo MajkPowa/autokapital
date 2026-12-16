@@ -14,6 +14,6 @@ window.AK_CONFIG = {
   /* Meta Pixel (dataset) — načte se jen se souhlasem s marketingem; prázdné = vypnuto */
   metaPixelId: "",
   /* Kopie žádostí do sdílené tabulky leadů (Google Apps Script, webová aplikace) — prázdné = vypnuto */
-  leadSheetUrl: "",
+  leadSheetUrl: "https://script.google.com/macros/s/AKfycbxk1QYkm8wa_NfPCPv17KpI7O9dTrpix1NaEXEun9AFZjPqhPdoNRtDitKqx0fXIBuBwQ/exec",
   leadSheetKey: "ca-leady-2026"
 };
