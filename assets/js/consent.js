@@ -53,7 +53,7 @@
       '<div class="ck-opts">' +
       '<label class="ck-opt"><input type="checkbox" checked disabled /><span><strong>Nezbytné</strong>Přihlášení do klientské zóny, přenesení hodnoty z kalkulačky do žádosti a zapamatování této volby. Bez nich web nefunguje, proto je nelze vypnout.</span></label>' +
       '<label class="ck-opt"><input type="checkbox" id="ckA"' + (c.analytics ? " checked" : "") + ' /><span><strong>Analytické</strong>Měření návštěvnosti, abychom věděli, které stránky fungují. V současnosti žádný takový nástroj nepoužíváme.</span></label>' +
-      '<label class="ck-opt"><input type="checkbox" id="ckM"' + (c.marketing ? " checked" : "") + ' /><span><strong>Marketingové</strong>Měření a cílení reklamy. V současnosti žádný takový nástroj nepoužíváme.</span></label>' +
+      '<label class="ck-opt"><input type="checkbox" id="ckM"' + (c.marketing ? " checked" : "") + ' /><span><strong>Marketingové</strong>Meta Pixel (Facebook, Instagram): měření účinnosti našich reklam a jejich zobrazování lidem, které by mohly zajímat.</span></label>' +
       '</div><div class="ck-row"><button type="button" class="ck-btn ghost" data-ck="none">Jen nezbytné</button><button type="button" class="ck-btn" data-ck="save">Uložit výběr</button></div>', "Nastavení cookies");
     wire(b); var f = b.querySelector("#ckA"); if (f) f.focus();
   }

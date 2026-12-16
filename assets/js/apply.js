@@ -36,6 +36,7 @@
     var label = btn.textContent; btn.disabled = true; btn.textContent = "Odesílám…";
     B.submitApplication(c).then(function () {
       sent = true; btn.disabled = false; btn.textContent = label;
+      if (B.live && AK.trackLead) AK.trackLead(c);                   // kopie do tabulky leadů + událost Lead (tracking.js)
       AK.toast(B.live ? btn.getAttribute("data-submit-toast") : "Ukázkový režim: žádost je uložená jen v tomto prohlížeči.");
       var note = document.getElementById("applyDemoNote"); if (note) note.hidden = B.live;
       proceed();
