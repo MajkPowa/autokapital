@@ -12,3 +12,7 @@ kampan/
 
 # lokalni SQL s konkretnimi e-maily spravcu (nepublikovat)
 *.local.sql
+
+# interni tabulky a prezentace (nepublikovat na web)
+*.xlsx
+*.pptx
