@@ -324,6 +324,62 @@
         q.setAttribute("aria-expanded", String(open));
       });
     });
+    // Dlouhý výpis: vidět je prvních osm otázek, zbytek odkryje tlačítko (v HTML jsou pořád všechny).
+    document.querySelectorAll(".faq").forEach(list => {
+      const items = [...list.querySelectorAll(".faq-item")], LIMIT = 8;
+      if (items.length <= LIMIT + 2) return;
+      list.classList.add("is-short");
+      items.slice(LIMIT).forEach(x => x.classList.add("faq-extra"));
+      const btn = document.createElement("button");
+      btn.type = "button"; btn.className = "btn btn-ghost faq-more"; btn.textContent = "Zobrazit všechny dotazy (" + items.length + ")";
+      btn.addEventListener("click", () => {
+        list.classList.remove("is-short"); btn.remove();
+        const q = items[LIMIT].querySelector(".faq-q"); if (q) q.focus({ preventScroll: true });
+      });
+      list.after(btn);
+    });
+  };
+
+  // ---------- Posuvné pásy karet na telefonu: ukazatel pozice ----------
+  AK.initCarousels = function () {
+    document.querySelectorAll(".mobile-carousel").forEach(row => {
+      const n = row.children.length;
+      if (n < 2) return;
+      const nav = document.createElement("div");
+      nav.className = "car-nav"; nav.setAttribute("aria-hidden", "true");
+      nav.innerHTML = '<span class="car-bar">' + "<i></i>".repeat(n) + '</span><span class="car-num"></span>';
+      row.after(nav);
+      const dots = [...nav.querySelectorAll("i")], num = nav.querySelector(".car-num");
+      let raf = 0;
+      const paint = () => {
+        raf = 0;
+        const max = row.scrollWidth - row.clientWidth;
+        const k = max > 4 ? Math.round((row.scrollLeft / max) * (n - 1)) : 0;
+        dots.forEach((d, i) => d.classList.toggle("on", i === k));
+        num.textContent = (k + 1) + " / " + n;
+      };
+      row.addEventListener("scroll", () => { if (!raf) raf = requestAnimationFrame(paint); }, { passive: true });
+      paint();
+    });
+  };
+
+  // ---------- Srovnání na telefonu: výkup proti jedné zvolené cestě ----------
+  AK.initCompare = function () {
+    document.querySelectorAll("[data-compare]").forEach(wrap => {
+      const heads = [...wrap.querySelectorAll("thead th")].slice(2);
+      if (heads.length < 2) return;
+      const sw = document.createElement("div");
+      sw.className = "compare-switch"; sw.setAttribute("role", "group"); sw.setAttribute("aria-label", "S čím výkup porovnat");
+      const pick = (k) => {
+        wrap.setAttribute("data-vs", String(k));
+        [...sw.children].forEach((b, i) => { b.classList.toggle("active", i === k); b.setAttribute("aria-pressed", String(i === k)); });
+      };
+      heads.forEach((h, i) => {
+        const b = document.createElement("button");
+        b.type = "button"; b.textContent = h.textContent; b.addEventListener("click", () => pick(i)); sw.appendChild(b);
+      });
+      wrap.before(sw); pick(0);
+    });
   };
 
   // ---------- Multi-step wizard (zadost.html) ----------
@@ -521,15 +577,11 @@
     bar.className = "mobile-cta-bar";
     const vKey = AK.vertical().key;
     const href = "/zadost.html" + (vKey && vKey !== "auto" ? "?typ=" + vKey : "");
-    // popisek i tlačítko odpovídají CTA dané stránky („Chci nabídku pro stroj / pro vozidlo“)
-    const LABELS = {
-      auto: ["Chci nabídku", "Firemní vůz · 3 čísla za 2 minuty"],
-      agro: ["Chci nabídku pro stroj", "Traktor či kombajn · 3 čísla za 2 minuty"],
-      tech: ["Chci nabídku pro vozidlo", "Tahač či návěs · 3 čísla za 2 minuty"],
-    };
-    const [ctaText, subText] = LABELS[vKey] || LABELS.auto;
-    bar.innerHTML = '<span class="mc-price">Nezávazná orientační nabídka<strong>' + subText + '</strong></span>' +
-      '<a class="btn btn-primary" href="' + href + '">' + ctaText + '</a>';
+    // stejná výzva jako v úvodu stránky; vlevo je hovor jedním klepnutím
+    const LABELS = { auto: "Chci nabídku pro vůz", agro: "Chci nabídku pro stroj", tech: "Chci nabídku pro vozidlo" };
+    const phone = AK.phone || { tel: "+420773280222", label: "773 280 222" };
+    bar.innerHTML = '<a class="mc-call" href="tel:' + phone.tel + '" aria-label="Zavolat ' + phone.label + '">' + (AK.pic ? AK.pic("phone") : "") + "</a>" +
+      '<a class="btn btn-primary" href="' + href + '">' + (document.getElementById("kalkulacka") ? LABELS[vKey] || LABELS.auto : "Chci nabídku") + "</a>";
     document.body.appendChild(bar);
     document.body.classList.add("has-mobile-cta");
     // Lišta vyjede, jakmile z viewportu zmizí hero i kalkulačka (mají vlastní CTA a varování o ceně),
@@ -559,8 +611,11 @@
     document.querySelectorAll("[data-v]").forEach(el => { el.hidden = el.getAttribute("data-v") !== V.key; });
     const sel = document.getElementById("w_segment");
     if (sel && V.key !== "auto" && V.segments && V.segments.length) {
-      sel.innerHTML = V.segments.map((s, i) => `<option value="${s.key}"${i === 0 ? " selected" : ""}>${s.label}</option>`).join("");
+      sel.innerHTML = V.segments.map((s, i) => `<option value="${s.key}" data-short="${s.short || s.label}"${i === 0 ? " selected" : ""}>${s.label}</option>`).join("");
     }
+    const druh = new URLSearchParams(location.search).get("druh");
+    if (sel && druh && [...sel.options].some(o => o.value === druh)) sel.value = druh;
+    initTypePicker(sel);
     // nájezd u strojů = motohodiny
     const mil = document.getElementById("w_mileage");
     const milLbl = document.querySelector('label[for="w_mileage"]');
@@ -579,8 +634,41 @@
       monthsInp.value = months;
     }
     const pill = document.getElementById("verticalPill");
-    if (pill && V.key !== "auto") { pill.innerHTML = (AK.subBrand ? AK.subBrand[V.key] : V.name) + ' <span class="muted" style="font-weight:600">· ' + V.label + "</span>"; pill.classList.remove("hide"); }
+    if (pill && V.key !== "auto") { pill.innerHTML = (AK.subBrand ? AK.subBrand[V.key] : V.name) + ' <span style="font-weight:600;opacity:.8">· ' + V.label + "</span>"; pill.classList.remove("hide"); }
   };
+
+  // Dlaždice jsou jen jiná podoba <select id="w_segment">: hodnotu dál drží select (čte ji výpočet i odeslání).
+  const TYPE_ICON = { mpv: "dodavka", naves: "plachta" };
+  function initTypePicker(sel) {
+    if (!sel || !AK.veh) return;
+    const label = document.querySelector('label[for="w_segment"]');
+    if (label && !label.id) label.id = "lbl_segment";
+    const box = document.createElement("div");
+    box.className = "type-grid"; box.setAttribute("role", "radiogroup"); box.setAttribute("aria-labelledby", "lbl_segment");
+    const opts = [...sel.options];
+    const btns = opts.map(o => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "type-opt"; b.setAttribute("role", "radio"); b.dataset.val = o.value;
+      b.innerHTML = AK.veh(TYPE_ICON[o.value] || o.value) + "<span></span>";
+      b.querySelector("span").textContent = o.getAttribute("data-short") || o.textContent;
+      return b;
+    });
+    const pick = (i, user) => {
+      btns.forEach((b, k) => { b.classList.toggle("active", k === i); b.setAttribute("aria-checked", String(k === i)); b.tabIndex = k === i ? 0 : -1; });
+      if (user) { sel.selectedIndex = i; sel.dispatchEvent(new Event("change", { bubbles: true })); }
+    };
+    btns.forEach((b, i) => { b.addEventListener("click", () => pick(i, true)); box.appendChild(b); });
+    box.addEventListener("keydown", e => {
+      const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+      if (!step) return;
+      e.preventDefault();
+      const i = (sel.selectedIndex + step + btns.length) % btns.length;
+      pick(i, true); btns[i].focus();
+    });
+    pick(Math.max(0, sel.selectedIndex), false);
+    sel.hidden = true; sel.after(box);
+    if (label) label.addEventListener("click", e => { e.preventDefault(); (btns[sel.selectedIndex] || btns[0]).focus(); });
+  }
 
   // ---------- Niche ovladač kalkulačky: „Kdy čekáte tržby?“ (měsíce) / „Splatnost faktur“ (dny) → doba rezervace ----------
   // <select data-niche-ctl="heroTerm" data-map="months|days"> — vybere nejbližší DELŠÍ dostupnou dobu (1/3/6/12)
@@ -676,6 +764,8 @@
     AK.initHeroCalc();
     AK.initBigCalc();
     AK.initFaq();
+    AK.initCarousels();
+    AK.initCompare();
     AK.initWizard();
     AK.initReveal();
     AK.initCountUp();

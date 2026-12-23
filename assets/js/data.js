@@ -282,11 +282,11 @@ window.AK = (function () {
       vykupRate: 0.70, feeRate: 0.04, min: 100000, max: 1200000, step: 10000, def: 300000,
       unit: "vozu", thing: "auto",
       segments: [
-        { key: "hatchback", label: "Malé / hatchback", base: 280000 },
-        { key: "kombi", label: "Střední třída / kombi", base: 420000 },
-        { key: "suv", label: "SUV", base: 620000 },
-        { key: "mpv", label: "MPV / dodávka do 3,5 t", base: 480000 },
-        { key: "premium", label: "Prémiové / vyšší třída", base: 900000 },
+        { key: "hatchback", short: "Malý vůz", label: "Malé / hatchback", base: 280000 },
+        { key: "kombi", short: "Kombi", label: "Střední třída / kombi", base: 420000 },
+        { key: "suv", short: "SUV, pick‑up", label: "SUV", base: 620000 },
+        { key: "mpv", short: "Dodávka", label: "MPV / dodávka do 3,5 t", base: 480000 },
+        { key: "premium", short: "Vyšší třída", label: "Prémiové / vyšší třída", base: 900000 },
       ],
     },
     agro: {
@@ -294,13 +294,13 @@ window.AK = (function () {
       vykupRate: 0.65, feeRate: 0.03, min: 300000, max: 6000000, step: 50000, def: 1500000,
       unit: "stroje", thing: "stroj",
       segments: [
-        { key: "traktor", label: "Traktor", base: 1800000 },
-        { key: "kombajn", label: "Sklízecí mlátička / kombajn", base: 4200000 },
-        { key: "secka", label: "Řezačka / sklízeč pícnin", base: 3200000 },
-        { key: "postrikovac", label: "Postřikovač / rozmetadlo", base: 1400000 },
-        { key: "seci", label: "Secí stroj / půdní technika", base: 900000 },
-        { key: "manipulator", label: "Teleskopický manipulátor / nakladač", base: 1600000 },
-        { key: "lis", label: "Lis / návěs / přívěs", base: 700000 },
+        { key: "traktor", short: "Traktor", label: "Traktor", base: 1800000 },
+        { key: "kombajn", short: "Kombajn", label: "Sklízecí mlátička / kombajn", base: 4200000 },
+        { key: "secka", short: "Řezačka", label: "Řezačka / sklízeč pícnin", base: 3200000 },
+        { key: "postrikovac", short: "Postřikovač, rozmetadlo", label: "Postřikovač / rozmetadlo", base: 1400000 },
+        { key: "seci", short: "Secí a půdní stroje", label: "Secí stroj / půdní technika", base: 900000 },
+        { key: "manipulator", short: "Manipulátor", label: "Teleskopický manipulátor / nakladač", base: 1600000 },
+        { key: "lis", short: "Lis, návěs, přívěs", label: "Lis / návěs / přívěs", base: 700000 },
       ],
     },
     tech: {
@@ -311,12 +311,12 @@ window.AK = (function () {
       // stáří (0,95/rok), nájezd (škála 1,5 mil. km) a stav. Kalibrace na ukázkový tahač webu:
       // tahač 2021, 350 000 km, dobrý stav ≈ 1 820 000 Kč, tj. v pásmu hero příkladu 1 800 000 Kč.
       segments: [
-        { key: "tahac", label: "Tahač návěsů", base: 3300000 },
-        { key: "naves", label: "Návěs (plachta / chladírenský / sklápěč)", base: 1150000 },
-        { key: "nakladni", label: "Nákladní vůz (valník / skříň / sklápěč)", base: 2700000 },
-        { key: "dodavka", label: "Dodávka do 3,5 t", base: 950000 },
-        { key: "specialni", label: "Speciál (odtah, cisterna, hák)", base: 3400000 },
-        { key: "minibus", label: "Minibus / autobus", base: 2600000 },
+        { key: "tahac", short: "Tahač", label: "Tahač návěsů", base: 3300000 },
+        { key: "naves", short: "Návěs", label: "Návěs (plachta / chladírenský / sklápěč)", base: 1150000 },
+        { key: "nakladni", short: "Nákladní vůz", label: "Nákladní vůz (valník / skříň / sklápěč)", base: 2700000 },
+        { key: "dodavka", short: "Dodávka", label: "Dodávka do 3,5 t", base: 950000 },
+        { key: "specialni", short: "Speciál", label: "Speciál (odtah, cisterna, hák)", base: 3400000 },
+        { key: "minibus", short: "Minibus, autobus", label: "Minibus / autobus", base: 2600000 },
       ],
     },
   };

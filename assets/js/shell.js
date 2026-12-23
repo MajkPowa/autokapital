@@ -66,8 +66,24 @@
     tick: '<path d="M4 12.5l5 5L20 6.5"/>',
     calc: '<rect class="a" x="7" y="5" width="10" height="4" rx="1"/><rect x="4" y="2" width="16" height="20" rx="2"/><rect x="7" y="5" width="10" height="4" rx="1"/><path d="M8 13h2M14 13h2M8 17h2M14 17h2"/>',
     seal: '<circle class="a" cx="12" cy="9" r="6"/><circle cx="12" cy="9" r="6"/><path d="M8.8 14.2 7 21l5-2.800L17 21l-1.800-6.800"/><path d="M9.500 9l1.800 1.800 3.400-3.400"/>',
+    pin: '<path class="a" d="M12 2.500a7 7 0 0 0-7 7c0 5 7 12 7 12s7-7 7-12a7 7 0 0 0-7-7z"/><path d="M12 2.500a7 7 0 0 0-7 7c0 5 7 12 7 12s7-7 7-12a7 7 0 0 0-7-7z"/><circle cx="12" cy="9.500" r="2.500"/>',
+    cash: '<rect class="a" x="2.500" y="6" width="19" height="12" rx="2"/><rect x="2.500" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.800"/><path d="M6 9.500v0M18 14.500v0"/>',
+    timer: '<circle class="a" cx="12" cy="13.500" r="8"/><circle cx="12" cy="13.500" r="8"/><path d="M9.500 2.500h5M12 13.500l3-3.500M18.500 6l1.500 1.500"/>',
+    receipt: '<path class="a" d="M5 3h14v18l-2.300-1.700L14.300 21 12 19.300 9.700 21l-2.400-1.700L5 21z"/><path d="M5 3h14v18l-2.300-1.700L14.300 21 12 19.300 9.700 21l-2.400-1.700L5 21z"/><path d="M9 8h6M9 12h6M9 15.500h3"/>',
+    tagoff: '<path class="a" d="M3.500 12V5.500a2 2 0 0 1 2-2H12l8.500 8.500-8.500 8.500z"/><path d="M8.600 3.500H12l8.500 8.500-3.300 3.300M14.700 17.800 12 20.500 3.500 12V8.600"/><path d="M3 3l18 18"/>',
+    phoneapp: '<rect class="a" x="6" y="2.500" width="12" height="19" rx="2.500"/><rect x="6" y="2.500" width="12" height="19" rx="2.500"/><path d="M9.500 14.500V12M12 14.500V8.500M14.500 14.500v-4M11 18.200h2"/>',
+    umbrella: '<path class="a" d="M3 12.500a9 9 0 0 1 18 0z"/><path d="M3 12.500a9 9 0 0 1 18 0zM12 3.500V2M12 12.500v6.300a2.200 2.200 0 0 0 4.400 0"/>',
+    road: '<path class="a" d="M8 3h8l5 18H3z"/><path d="M8 3 3 21M16 3l5 18M12 4v2.500M12 10.500V13M12 17v3"/>',
+    sack: '<path class="a" d="M8.500 7.500C5.500 10 4 13 4 16.200A4.800 4.800 0 0 0 8.800 21h6.400a4.800 4.800 0 0 0 4.800-4.800c0-3.200-1.500-6.200-4.500-8.700z"/><path d="M8.500 7.500C5.500 10 4 13 4 16.200A4.800 4.800 0 0 0 8.800 21h6.400a4.800 4.800 0 0 0 4.800-4.800c0-3.200-1.500-6.200-4.500-8.700z"/><path d="M8.500 7.500 7 3h10l-1.500 4.500zM12 17v-5M12 14.500c-1.700 0-2.700-1-2.700-2.500M12 14.500c1.700 0 2.700-1 2.700-2.500"/>',
+    key: '<circle class="a" cx="8" cy="15.500" r="5"/><circle cx="8" cy="15.500" r="5"/><path d="M11.700 11.800 20.500 3M16 7.500l3 3M8 15.500v0"/>',
+    contract: '<path class="a" d="M6 2.500h8.500L19 7v14.500H6a1 1 0 0 1-1-1v-17a1 1 0 0 1 1-1z"/><path d="M14.500 2.500H6a1 1 0 0 0-1 1v17a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V7z"/><path d="M14.500 2.500V7H19M8.500 11h7M8.500 17.500c1-2.500 2-2.500 2.700 0s1.700 1.500 2.500 0h1.800"/>',
+    phone: '<path class="a" d="M5.500 3h3.700l1.900 4.700-2.400 1.700a12 12 0 0 0 5.900 5.900l1.700-2.400 4.700 1.900v3.700a2.200 2.200 0 0 1-2.400 2.200A16.600 16.600 0 0 1 3.300 5.400 2.200 2.200 0 0 1 5.500 3z"/><path d="M5.500 3h3.700l1.900 4.700-2.400 1.700a12 12 0 0 0 5.900 5.900l1.700-2.400 4.700 1.900v3.700a2.200 2.200 0 0 1-2.400 2.200A16.600 16.600 0 0 1 3.300 5.400 2.200 2.200 0 0 1 5.500 3z"/>',
+    mail: '<rect class="a" x="2.500" y="5" width="19" height="14" rx="2"/><rect x="2.500" y="5" width="19" height="14" rx="2"/><path d="m3.500 7 8.500 6.500L20.500 7"/>',
+    camera: '<path class="a" d="M4 7.500h3.500L9 5h6l1.500 2.500H20a1.500 1.500 0 0 1 1.500 1.500v9a1.500 1.500 0 0 1-1.500 1.500H4A1.500 1.500 0 0 1 2.500 18V9A1.500 1.500 0 0 1 4 7.500z"/><path d="M4 7.500h3.500L9 5h6l1.500 2.500H20a1.500 1.500 0 0 1 1.500 1.500v9a1.500 1.500 0 0 1-1.500 1.500H4A1.500 1.500 0 0 1 2.500 18V9A1.500 1.500 0 0 1 4 7.500z"/><circle cx="12" cy="13" r="3.500"/>',
     user: '<circle class="a" cx="12" cy="8" r="4"/><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
   };
+
+  const pic = (name) => `<svg class="pic" data-pic="${name}" viewBox="0 0 24 24" aria-hidden="true">${P[name] || ""}</svg>`;
 
   // Logo — dvojité lomítko v dlaždici (asfalt + dynamická barva) a wordmark v Archivu
   const LOGO_MARK = '<svg class="logo-mark" width="34" height="28" viewBox="0 0 34 28" aria-hidden="true"><rect class="lm-bg" width="34" height="28" rx="7"/><path class="lm-s" d="M11.6 6h5.200l-4.300 16H7.300z"/><path class="lm-s" d="M21.500 6h5.200l-4.300 16h-5.200z"/></svg>';
@@ -107,9 +123,9 @@
     const percent = n => (n * 100).toLocaleString("cs-CZ", { maximumFractionDigits: 1 }) + " %";
     const current = document.body.getAttribute("data-vertical") || "auto";
     document.querySelectorAll("[data-pricing-comparison]").forEach(host => {
-      host.innerHTML = `<section class="section pricing-comparison dyn" aria-labelledby="pricing-title"><div class="container">
-        <div class="section-head"><div><span class="eyebrow">Podmínky vedle sebe</span><h2 id="pricing-title">Tři řady. Přehledné ceny.</h2>
-          <p>Každá řada má vlastní orientační parametry podle typu majetku. Sazba ${percent(verticals.auto.feeRate)} měsíčně platí pro firemní vozy CashAuto; AgroCash a TechCash mají sazby uvedené níže.</p></div></div>
+      host.innerHTML = `<section class="section alt pricing-comparison" aria-labelledby="pricing-title"><div class="container">
+        <div class="section-head center"><span class="eyebrow">Podmínky vedle sebe</span><h2 class="mt-3" id="pricing-title">Tři řady. Přehledné ceny.</h2>
+          <p class="lead">Orientační sazby podle typu majetku. Přesné částky v Kč uvidíte vždy před podpisem.</p></div>
         <div class="pricing-table-wrap" role="region" aria-label="Srovnání orientačních cen produktových řad" tabindex="0"><table class="pricing-table">
           <caption>Výkup a měsíční rezervační poplatek z odhadní hodnoty majetku</caption>
           <thead><tr><th scope="col">Produktová řada</th><th scope="col">Výkup</th><th scope="col">Poplatek za měsíc</th></tr></thead>
@@ -118,8 +134,11 @@
             const href = key === "auto" ? "/" : key === "agro" ? "/agrocash.html" : "/techcash.html";
             return `<tr${key === current ? ' class="pricing-current"' : ""}><th scope="row"><a href="${href}">${v.name}</a><span>${v.label}</span></th><td>${percent(v.vykupRate)}</td><td>${percent(v.feeRate)}</td></tr>`;
           }).join("")}</tbody></table></div>
-        <p class="pricing-note"><strong>Obě procenta vycházejí z odhadní hodnoty, nikoli z vyplacené částky.</strong> Nižší procentní sazba proto sama o sobě neznamená nižší poplatek v Kč. Konkrétní výkupní cenu, poplatky za zvolenou dobu a cenu zpětného odkupu uvidíte před podpisem.</p>
-        <p class="muted mb-0" style="font-size:var(--fs-sm)">Orientační propočet není závazná nabídka. Cena je orientační; konečnou cenu stanovíme po posouzení majetku. Podmínky každé žádosti posuzujeme individuálně.</p>
+        <div class="pricing-foot">
+          <p><strong>Obě procenta vycházejí z odhadní hodnoty, nikoli z vyplacené částky.</strong> Nižší procentní sazba proto sama o sobě neznamená nižší poplatek v Kč.</p>
+          <p>Cena je orientační; konečnou cenu stanovíme po posouzení majetku. Orientační propočet není závazná nabídka a podmínky každé žádosti posuzujeme individuálně.</p>
+          <p class="cost-warning">Pozor! Tato služba není zdarma — za rezervaci možnosti zpětného odkupu platíte měsíční poplatek.</p>
+        </div>
       </div></section>`;
     });
   }
@@ -179,6 +198,7 @@
         <nav aria-label="Hlavní navigace"><ul class="nav-links">${navLinks(active)}</ul></nav>
         <div class="nav-actions">
           ${headerPhone}
+          <a class="nav-call" href="tel:${PHONE.tel}" aria-label="Zavolat ${PHONE.label}">${pic("phone")}</a>
           <a class="nav-plain desktop-only" href="/prihlaseni.html">Přihlásit se</a>
           ${headerCta}
           <button class="nav-toggle" id="navToggle" aria-label="Otevřít menu" aria-expanded="false" aria-controls="mobileMenu">${I.menu}</button>
@@ -205,13 +225,21 @@
       <div class="container">
         <div class="lane" aria-hidden="true"></div>
         <div class="footer-grid cols-4">
-          <div>
+          <div class="footer-brand">
             <a class="brand" href="/" aria-label="CashAuto — domů">${LOGO_IMG}</a>
-            <p class="mt-3" style="max-width:320px"><strong>Provoz se nezastaví.</strong> CashAuto, AgroCash a TechCash — jedna rodina pro podnikatele. Výkup vozu, stroje či tahače se zpětným odkupem.</p>
-            <span class="pill mt-3">${I.shield} Rychle · Férově · Přehledně</span>
+            <p class="mt-3"><strong>Provoz se nezastaví.</strong> Výkup vozu, stroje či tahače se zpětným odkupem pro podnikatele.</p>
+          </div>
+          <div class="footer-contact">
+            <p class="footer-title">Kontakt</p>
+            <ul class="footer-links">
+              <li><a class="fc" href="tel:${PHONE.tel}">${pic("phone")}+420 ${PHONE.label}</a></li>
+              <li><a class="fc" href="mailto:info@cashauto.cz">${pic("mail")}info@cashauto.cz</a></li>
+              ${whatsappLink("") ? `<li>${whatsappLink("")}</li>` : ""}
+              <li class="fc">${pic("clock")}Po–Pá 8–18</li>
+            </ul>
           </div>
           <div>
-            <p class="footer-title">Řešení</p>
+            <p class="footer-title">Služby</p>
             <ul class="footer-links">
               <li><a href="/">CashAuto — firemní vozy</a></li>
               <li><a href="/agrocash.html">AgroCash — zemědělská technika</a></li>
@@ -221,29 +249,20 @@
             </ul>
           </div>
           <div>
-            <p class="footer-title">Společnost</p>
-            <ul class="footer-links">
-              <li><a href="/kontakt.html">Kontakt a údaje o provozovateli</a></li>
-              <li><a href="/ochrana-osobnich-udaju.html">Ochrana osobních údajů</a></li>
-              <li><a href="/cookies.html">Cookies</a></li>
-              <li><a href="/portal.html">Klientská zóna</a></li>
-            </ul>
-          </div>
-          <div>
-            <p class="footer-title">Podpora</p>
+            <p class="footer-title">Informace</p>
             <ul class="footer-links">
               <li><a href="${own("faq")}">Časté dotazy</a></li>
-              <li><a href="mailto:info@cashauto.cz">info@cashauto.cz</a></li>
-              <li><a href="tel:${PHONE.tel}">+420 ${PHONE.label}</a></li>
-              ${whatsappLink("") ? `<li>${whatsappLink("")}</li>` : ""}
-              <li class="muted">Po–Pá 8–18</li>
+              <li><a href="/kontakt.html">Kontakt a údaje o provozovateli</a></li>
+              <li><a href="/ochrana-osobnich-udaju.html">Ochrana osobních údajů</a></li>
+              <li><a href="/cookies.html">Cookies</a> <a href="#" data-consent-open>Nastavení cookies</a></li>
+              <li><a href="/portal.html">Klientská zóna</a></li>
             </ul>
           </div>
         </div>
         <div class="footer-bottom">
-          <span><strong>Povinné informace:</strong> Službu CashAuto provozuje Habitanti mining s.r.o. · IČO 09828524 · DIČ CZ09828524 · Sídlo a adresa pro doručování: Kaprova 42/14, Staré Město, 110&nbsp;00 Praha&nbsp;1 · zapsaná v obchodním rejstříku vedeném Městským soudem v Praze, oddíl C, vložka 343120 · Tel.: <a href="tel:${PHONE.tel}">+420 ${PHONE.label}</a> · E-mail: <a href="mailto:info@cashauto.cz">info@cashauto.cz</a> · <a href="/kontakt.html#povinne-informace">Kontakt a údaje o provozovateli</a> · <a href="/ochrana-osobnich-udaju.html">Ochrana osobních údajů</a> · <a href="/cookies.html">Cookies</a> · <a href="#" data-consent-open>Nastavení cookies</a></span>
-          <span>Pozor! Tato služba není zdarma — za rezervaci možnosti zpětného odkupu platíte měsíční poplatek.</span>
-          <span>© 2026 Habitanti mining s.r.o. — CashAuto, AgroCash a TechCash. Informace na webu nejsou závaznou nabídkou ani právním poradenstvím; podmínky vždy stanoví smlouva. Služba je určena výhradně podnikatelům a firmám s IČO.</span>
+          <p><strong>Povinné informace:</strong> Službu CashAuto provozuje Habitanti mining s.r.o. · IČO 09828524 · DIČ CZ09828524 · Sídlo a adresa pro doručování: Kaprova 42/14, Staré Město, 110&nbsp;00 Praha&nbsp;1 · zapsaná v obchodním rejstříku vedeném Městským soudem v Praze, oddíl C, vložka 343120.</p>
+          <p>Pozor! Tato služba není zdarma — za rezervaci možnosti zpětného odkupu platíte měsíční poplatek. Služba je určena výhradně podnikatelům a firmám s IČO. Informace na webu nejsou závaznou nabídkou ani právním poradenstvím; podmínky vždy stanoví smlouva.</p>
+          <p>© 2026 Habitanti mining s.r.o. — CashAuto, AgroCash a TechCash</p>
         </div>
       </div>
     </footer>`;
@@ -257,15 +276,16 @@
   window.AK.subBrand = SUB;
   window.AK.phone = PHONE;
   window.AK.icon = (name) => I[name] || "";
-  window.AK.pic = (name) => `<svg class="pic" viewBox="0 0 24 24" aria-hidden="true">${P[name] || ""}</svg>`;
+  window.AK.picSet = P;
+  window.AK.pic = pic;
 
   // Běžící pás: <div class="marquee" data-marquee="a|b|c"> → dvě kopie obsahu (druhá aria-hidden), smyčka v CSS
   function buildMarquees() {
     document.querySelectorAll("[data-marquee]").forEach(el => {
       const items = (el.getAttribute("data-marquee") || "").split("|").map(t => t.trim()).filter(Boolean);
       if (!items.length) return;
-      const once = (hidden) => items.concat(items).map(t => `<span${hidden ? ' aria-hidden="true"' : ""}>${t}</span>`).join("");
-      el.innerHTML = `<div class="marquee-track">${once(false)}${once(true)}</div>`;
+      const set = items.map(t => `<span>${t}</span>`).join("");
+      el.innerHTML = `<div class="marquee-track">${set.repeat(4)}</div>`;
     });
   }
   // Nekonečné pásy běží jen ve viewportu (třída .is-inview); hlavička se „zhutní“ po odscrollování.
@@ -305,11 +325,12 @@
           tog.setAttribute("aria-expanded", String(open));
           tog.setAttribute("aria-label", open ? "Zavřít menu" : "Otevřít menu");
           tog.innerHTML = open ? I.x : I.menu;
-          document.body.style.overflow = open ? "hidden" : "";
+          // zámek patří na <html>: s overflow na <body> odjela přilepená hlavička i s křížkem mimo obraz
+          document.documentElement.style.overflow = open ? "hidden" : "";
           document.documentElement.classList.toggle("menu-open", open);
         });
         menu.querySelectorAll("a").forEach(a => a.addEventListener("click", () => { if (menu.classList.contains("open")) tog.click(); }));
-        menu.addEventListener("keydown", e => {
+        document.addEventListener("keydown", e => {
           if (e.key === "Escape" && menu.classList.contains("open")) { tog.click(); tog.focus(); }
         });
       }
