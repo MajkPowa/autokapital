@@ -16,3 +16,6 @@ kampan/
 # interni tabulky a prezentace (nepublikovat na web)
 *.xlsx
 *.pptx
+
+# interni podklady a fotky z WhatsAppu (nepublikovat na web)
+Public/Mockup/
