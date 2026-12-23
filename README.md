@@ -1,32 +1,31 @@
-# CashAuto — prototyp produktu (dříve AutoKapitál)
+# CashAuto — web cashauto.cz
 
 > **Peníze z auta. Jezdíte dál.**
-> Rychle. Férově. Přehledně. · **Výhradně pro podnikatele a firmy (IČO)**
+> Výkup firemních vozidel, zemědělské a nákladní techniky se zpětným odkupem · výhradně pro podnikatele a firmy s IČO
 
-Klikací webový prototyp služby **„výkup vozu se zpětným odkupem"** pro podnikatele:
-vůz, stroj nebo tahač od OSVČ či firmy **vykoupíme**, podnikatel ho **dál používá pro podnikání**
-jako provozovatel podle smlouvy a má **předem sjednanou možnost zpětného odkupu**. Za rezervaci této
-možnosti a správu smlouvy platí **měsíční rezervační poplatek**. Vše je v Kč a předem. **Služba je určena výhradně podnikatelům a firmám s IČO.**
+Zdrojový kód webu **https://cashauto.cz**. Službu provozuje Habitanti mining s.r.o., IČO 09828524
+(kontakt: info@cashauto.cz, +420 773 280 222).
 
-## Živě
-**https://cashauto.cz** (custom doména, HTTPS) · záloha: https://majkpowa.github.io/autokapital/
+Vůz, stroj nebo tahač z obchodního majetku od podnikatele koupíme a vyplatíme výkupní cenu již do 72 hodin.
+Podnikatel ho dál používá podle smlouvy o výpůjčce a má předem sjednanou možnost koupit ho za stejnou cenu zpět.
+Za službu platí měsíční rezervační poplatek a jednorázový poplatek za přepis vozu. Výkupní cenu, poplatek i cenu
+zpětného odkupu zná předem v Kč.
 
 ## Tři produktové řady
-| Řada | Stránka | Pro koho | Orientační sazby (prototyp) |
-| --- | --- | --- | --- |
-| **CashAuto** | `index.html` | OSVČ, řemeslníci, malé firmy — firemní vozy | výkup 70 % odhadní hodnoty · poplatek 4 %/měs |
-| **AgroCash** | `agrocash.html` | farmy a agro-podniky — traktory, kombajny, manipulátory | výkup 65 % · poplatek 3 %/měs |
-| **TechCash** | `techcash.html` | autodopravci — tahače, návěsy, nákladní vozy | výkup 65 % · poplatek 3,5 %/měs |
+| Řada | Stránka | Pro koho | Výkupní cena | Měsíční rezervační poplatek |
+| --- | --- | --- | --- | --- |
+| **CashAuto** | [cashauto.cz](https://cashauto.cz/) | OSVČ, řemeslníci, malé firmy — firemní auta a dodávky | 70 % odhadní hodnoty | 4 % odhadní hodnoty |
+| **AgroCash** | [cashauto.cz/agrocash.html](https://cashauto.cz/agrocash.html) | farmy — traktory, kombajny a další technika | 65 % | 3 % |
+| **TechCash** | [cashauto.cz/techcash.html](https://cashauto.cz/techcash.html) | autodopravci — tahače, návěsy, nákladní vozy | 65 % | 3,5 % |
 
-Sazby, rozsahy kalkulaček a typy strojů jsou v `assets/js/data.js` (`AK.verticals`) — jsou to konfigurační
-předpoklady prototypu, ne závazná nabídka. Ukázka: vůz 300 000 Kč → výkup 210 000 Kč → poplatek 12 000 Kč/měs
-(36 000 Kč za 3 měsíce) → cena zpětného odkupu 210 000 Kč.
+Příklad: vůz s odhadní hodnotou 300 000 Kč → výkupní cena 210 000 Kč → rezervační poplatek 12 000 Kč měsíčně →
+cena zpětného odkupu 210 000 Kč. Cena je orientační; konečnou cenu stanovíme po posouzení vozu.
+Sazby, rozsahy kalkulaček a typy strojů jsou v `assets/js/data.js` (`AK.verticals`).
 
-## Co prototyp obsahuje
-- **Landing pages** — `index.html` (výběr řady, 3 + 7 kroků, srovnání „prodat / čekat / výkup se zpětným odkupem", kalkulačka, námitky, FAQ), `agrocash.html` (sezónní osa, use-cases, typy strojů, dotace), `techcash.html` (osa splatnosti faktur, flotila, mezinárodní provoz)
-- **Žádost** (`zadost.html`) — kvalifikační brána „Podnikáte na IČO?", reverzní lead-gate (nabídka před kontaktem), IČO s ověřením v ARES; `?typ=agro|tech` přepíná typy strojů, motohodiny a texty
-- **Klientská zóna** (`portal.html`), **Admin** (`admin.html`, 7fázová pipeline, channel report, segmentace, kontrolní seznam případu), **Aftersales** (`aftersales.html`) — demo portály (noindex)
-- **Kontakt a údaje o provozovateli** (`kontakt.html`), **Zásady zpracování osobních údajů** (`ochrana-osobnich-udaju.html`), **Roadmapa** (`faze2.html`), **Prezentace** (`prezentace.html`)
+## Co je v repozitáři
+- **Veřejné stránky** — `index.html`, `agrocash.html`, `techcash.html`, `zadost.html` (žádost; `?typ=agro|tech` přepíná řadu),
+  `kontakt.html`, `ochrana-osobnich-udaju.html`, `cookies.html`, `404.html`
+- **Interní rozhraní (noindex)** — `portal.html` klientská zóna, `admin.html`, `aftersales.html`, `prihlaseni.html`, `manual.html`
 
 ## Design (v6 — „Signál“, mobile-first)
 Barva reflexní vesty a jízdních pruhů — svět řemeslníků, dopravců a zemědělců. Motivem je dvojité lomítko `//` z loga
@@ -50,17 +49,20 @@ Barva reflexní vesty a jízdních pruhů — svět řemeslníků, dopravců a z
   `tools/make-og.py`. Piktogramy (mřížka 24, tah 2 px, výplň `.a`) jsou v objektu `P` v `assets/js/shell.js`;
   do HTML je staticky propisuje `tools/apply-pictograms.py`.
 
-## SEO
-Canonical, Open Graph, JSON-LD (Organization, WebSite, Service, FAQPage, Article, BreadcrumbList),
-`sitemap.xml`, `robots.txt`, OG obrázky `assets/img/og-*.jpg` (generuje `tools/make-og.py`), demo portály noindex.
+## Vyhledávače
+- Canonical, Open Graph, JSON-LD (Organization, WebSite, Service, FAQPage, BreadcrumbList), `sitemap.xml`, `robots.txt`.
+- Hlavičku, patičku a tabulku sazeb zapisuje do HTML `tools/prerender.js` ze `shell.js` a `data.js`, aby je viděli i roboti
+  bez JavaScriptu. **Po každé změně `shell.js` nebo sazeb ho spusťte znovu.**
+- Po změně obsahu upravte `lastmod` v `sitemap.xml` a po nasazení spusťte `node tools/indexnow.js`
+  (oznámí změněné adresy Bingu a Seznamu; klíč je soubor `<klíč>.txt` v kořeni webu, je veřejný záměrně).
 
 ## Kontroly
 ```bash
-node tools/check-links.js    # interní odkazy, kotvy, assety, sitemap, JS literály
-node tools/check-seo.js      # title/description, canonical, OG, h1, JSON-LD vs. obsah, sitemap
+node tools/check-links.js         # interní odkazy, kotvy, assety, sitemap, JS literály
+node tools/check-seo.js           # title/description, canonical, OG, h1, JSON-LD vs. obsah, sitemap
+node tools/prerender.js --check   # statická hlavička/patička/sazby odpovídají zdroji
 python tools/apply-pictograms.py --check   # piktogramy v HTML odpovídají sadě v shell.js
 ```
-Pravidla pro texty a články: `tools/ARTICLE-BRIEF.md`, šablona článku `tools/article-template.html`.
 
 ## Technologie
 Statický web — HTML5 + CSS + vanilla JS (`assets/js/data.js`, `shell.js`, `app.js`). Bez build kroku.
@@ -72,14 +74,6 @@ npx serve .
 ```
 Pozn.: `serve` při přesměrování na clean URL zahodí query string — žádost s vertikálou testujte jako `/zadost?typ=agro`.
 
-## Připomínky z analýzy webu
-Přehled zpracování a otevřených podkladů: `tools/CASHAUTO-PRIPOMINKY.md`.
-Společné srovnání sazeb vykresluje `assets/js/shell.js` ze stejného `AK.verticals` jako kalkulačky.
-WhatsApp se v mobilním menu a patičce zobrazí po doplnění ověřeného čísla do `WHATSAPP_NUMBER`
-v `shell.js` (mezinárodní formát, např. `+420` následované číslem). Do té doby zůstává skrytý.
-Demo upozornění v `portal.html#platby` obsluhuje `assets/js/portal-reminders.js`; nastavení ukládá
-do localStorage pro konkrétní demo případ. E-mail, SMS ani push neodesílá. Ostrý provoz vyžaduje
-autentizovaný backend, skutečné smluvní termíny, plánovač a poskytovatele zpráv.
-
----
-*Demoprezentace. Nejedná se o závaznou nabídku ani o právní poradenství. Ukázková data.*
+## Provoz
+Napojení na databázi a přihlášení popisuje `tools/OSTRY-PROVOZ.md`. WhatsApp se v menu a patičce zobrazí po doplnění
+ověřeného čísla do `WHATSAPP_NUMBER` v `shell.js`.

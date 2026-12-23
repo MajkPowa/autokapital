@@ -24,11 +24,14 @@
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,600..900&family=Inter:wght@400..700&display=swap" rel="stylesheet" />
   <link rel="preload" as="image" href="assets/img/hero-agro-800.webp" imagesrcset="assets/img/hero-agro-800.webp 800w, assets/img/hero-agro.webp 1600w" imagesizes="(min-width: 960px) 44vw, 90vw" fetchpriority="high" />
   <link rel="stylesheet" href="assets/css/signal.css" />
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34'%3E%3Crect width='34' height='34' rx='8' fill='%230F1512'/%3E%3Cpath d='M11.6 8h5.200l-4.800 18H6.800z' fill='%23FFC738'/%3E%3Cpath d='M21.500 8h5.200l-4.800 18h-5.200z' fill='%23FFC738'/%3E%3C/svg%3E" />
+  <link rel="icon" href="/favicon.ico" sizes="32x32" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="icon" href="/assets/img/favicon-96.png" type="image/png" sizes="96x96" />
+  <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png" />
   <script type="application/ld+json">
   {"@context":"https://schema.org","@graph":[
     {"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"CashAuto","item":"https://cashauto.cz/"},{"@type":"ListItem","position":2,"name":"AgroCash","item":"https://cashauto.cz/agrocash.html"}]},
-    {"@type":"Service","name":"AgroCash — výkup zemědělské techniky se zpětným odkupem","serviceType":"Výkup zemědělské techniky s možností zpětného odkupu (B2B)","provider":{"@type":"Organization","name":"CashAuto","legalName":"Habitanti mining s.r.o.","url":"https://cashauto.cz/"},"areaServed":"CZ","audience":{"@type":"BusinessAudience","name":"Zemědělští podnikatelé, farmy a agro-podniky s IČO"},"url":"https://cashauto.cz/agrocash.html"},
+    {"@type":"Service","name":"AgroCash — výkup zemědělské techniky se zpětným odkupem","serviceType":"Výkup zemědělské techniky s možností zpětného odkupu (B2B)","provider":{"@type":"Organization","@id":"https://cashauto.cz/#org","name":"CashAuto","legalName":"Habitanti mining s.r.o.","url":"https://cashauto.cz/"},"areaServed":{"@type":"Country","name":"Česká republika"},"audience":{"@type":"BusinessAudience","name":"Zemědělští podnikatelé, farmy a agro-podniky s IČO"},"url":"https://cashauto.cz/agrocash.html"},
     {"@type":"FAQPage","mainEntity":[
       {"@type":"Question","name":"Jaké stroje AgroCash vykupuje?","acceptedAnswer":{"@type":"Answer","text":"Traktory, sklízecí mlátičky, řezačky, postřikovače, secí a půdní techniku, teleskopické manipulátory, lisy a návěsy — stroje s dohledatelnou historií a doklady o vlastnictví. Každý stroj posuzujeme individuálně; výkup neslibujeme všem."}},
       {"@type":"Question","name":"Mohu se strojem dál pracovat?","acceptedAnswer":{"@type":"Answer","text":"Ano. Po výkupu je vlastníkem Habitanti mining s.r.o., která službu provozuje; vy jste provozovatel a stroj dál užíváte pro své hospodaření podle smlouvy o výpůjčce — setí, postřiky, sklizeň i dopravu."}},
@@ -42,7 +45,36 @@
   </script>
 </head>
 <body data-shell="marketing" data-active="agro" data-vertical="agro">
-  <div id="site-header"></div>
+  <div id="site-header"><!--pre:header--><a class="skip-link" href="#main">Přeskočit na obsah</a>
+    <div class="top-sentinel" id="topSentinel" aria-hidden="true"></div>
+    <header class="site-header">
+      <div class="container nav-inner">
+        <a class="brand" href="/" aria-label="CashAuto — domů"><svg class="logo-mark" width="34" height="28" viewBox="0 0 34 28" aria-hidden="true"><rect class="lm-bg" width="34" height="28" rx="7"/><path class="lm-s" d="M11.6 6h5.200l-4.300 16H7.300z"/><path class="lm-s" d="M21.500 6h5.200l-4.300 16h-5.200z"/></svg><span class="brand-word"><span class="bw-cash">Cash</span><span class="bw-auto">Auto</span></span></a>
+        <nav aria-label="Hlavní navigace"><ul class="nav-links"><li><a href="/agrocash.html#jak-to-funguje">Jak to funguje</a></li><li><a href="/agrocash.html#kalkulacka">Kalkulačka</a></li><li><a href="/agrocash.html#faq">Časté dotazy</a></li></ul></nav>
+        <div class="nav-actions">
+          <a class="nav-phone desktop-only" href="tel:+420773280222">773 280 222</a>
+          <a class="nav-plain desktop-only" href="/prihlaseni.html">Přihlásit se</a>
+          <a class="btn btn-primary btn-sm" href="/zadost.html?typ=agro">Chci nabídku</a>
+          <button class="nav-toggle" id="navToggle" aria-label="Otevřít menu" aria-expanded="false" aria-controls="mobileMenu"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+        </div>
+      </div>
+      <span class="scroll-progress" aria-hidden="true"></span>
+    </header>
+    <div class="brand-family"><div class="container brand-family-inner">
+      <p><strong>Provoz se nezastaví.</strong><span> Rodina CashAuto</span></p>
+      <nav aria-label="Produktové řady CashAuto"><a href="/">CashAuto</a><a href="/agrocash.html" aria-current="page">AgroCash</a><a href="/techcash.html">TechCash</a></nav>
+    </div></div>
+    <div class="mobile-menu" id="mobileMenu">
+      <nav aria-label="Mobilní navigace"><ul class="nav-links"><li><a href="/">CashAuto</a></li><li><a href="/agrocash.html" class="active" aria-current="page">AgroCash</a></li><li><a href="/techcash.html">TechCash</a></li><li><a href="/agrocash.html#jak-to-funguje">Jak to funguje</a></li><li><a href="/agrocash.html#kalkulacka">Kalkulačka</a></li><li><a href="/agrocash.html#faq">Časté dotazy</a></li>
+        <li><a href="/kontakt.html">Kontakt</a></li>
+        <li><a href="/prihlaseni.html">Přihlásit do klientské zóny</a></li>
+      </ul></nav>
+      <div class="mm-actions">
+        <a class="btn btn-primary btn-lg" href="/zadost.html?typ=agro">Chci nabídku</a>
+          <a class="btn btn-ghost btn-lg" href="tel:+420773280222">Zavolat 773 280 222</a>
+
+      </div>
+    </div><!--/pre:header--></div>
   <main id="main">
 
   <!-- ===================== 01 HERO ===================== -->
@@ -128,9 +160,16 @@
 
   <div class="marquee" data-marquee="Provoz se nezastaví|Peníze ze stroje|Sezóna jede dál|Odkup po sklizni" aria-hidden="true"></div>
 
-  <div id="srovnani-parametru" data-pricing-comparison>
-    <noscript><p class="container">Orientační parametry: CashAuto výkup 70 % / měsíční poplatek 4 %; AgroCash 65 % / 3 %; TechCash 65 % / 3,5 %. Obě procenta se počítají z odhadní hodnoty majetku.</p></noscript>
-  </div>
+  <div id="srovnani-parametru" data-pricing-comparison><!--pre:pricing--><section class="section pricing-comparison dyn" aria-labelledby="pricing-title"><div class="container">
+        <div class="section-head"><div><span class="eyebrow">Podmínky vedle sebe</span><h2 id="pricing-title">Tři řady. Přehledné ceny.</h2>
+          <p>Každá řada má vlastní orientační parametry podle typu majetku. Sazba 4 % měsíčně platí pro firemní vozy CashAuto; AgroCash a TechCash mají sazby uvedené níže.</p></div></div>
+        <div class="pricing-table-wrap" role="region" aria-label="Srovnání orientačních cen produktových řad" tabindex="0"><table class="pricing-table">
+          <caption>Výkup a měsíční rezervační poplatek z odhadní hodnoty majetku</caption>
+          <thead><tr><th scope="col">Produktová řada</th><th scope="col">Výkup</th><th scope="col">Poplatek za měsíc</th></tr></thead>
+          <tbody><tr><th scope="row"><a href="/">CashAuto</a><span>Firemní vozy</span></th><td>70 %</td><td>4 %</td></tr><tr class="pricing-current"><th scope="row"><a href="/agrocash.html">AgroCash</a><span>Zemědělská technika</span></th><td>65 %</td><td>3 %</td></tr><tr><th scope="row"><a href="/techcash.html">TechCash</a><span>Autodopravci</span></th><td>65 %</td><td>3,5 %</td></tr></tbody></table></div>
+        <p class="pricing-note"><strong>Obě procenta vycházejí z odhadní hodnoty, nikoli z vyplacené částky.</strong> Nižší procentní sazba proto sama o sobě neznamená nižší poplatek v Kč. Konkrétní výkupní cenu, poplatky za zvolenou dobu a cenu zpětného odkupu uvidíte před podpisem.</p>
+        <p class="muted mb-0" style="font-size:var(--fs-sm)">Orientační propočet není závazná nabídka. Cena je orientační; konečnou cenu stanovíme po posouzení majetku. Podmínky každé žádosti posuzujeme individuálně.</p>
+      </div></section><!--/pre:pricing--></div>
 
   <!-- ===================== 02 SEZÓNNÍ MEZERA ===================== -->
   <section class="section alt" id="sezona">
@@ -338,7 +377,52 @@
   </section>
 
   </main>
-  <div id="site-footer"></div>
+  <div id="site-footer"><!--pre:footer--><footer class="site-footer">
+      <div class="container">
+        <div class="lane" aria-hidden="true"></div>
+        <div class="footer-grid cols-4">
+          <div>
+            <a class="brand" href="/" aria-label="CashAuto — domů"><svg class="logo-mark" width="34" height="28" viewBox="0 0 34 28" aria-hidden="true"><rect class="lm-bg" width="34" height="28" rx="7"/><path class="lm-s" d="M11.6 6h5.200l-4.300 16H7.300z"/><path class="lm-s" d="M21.500 6h5.200l-4.300 16h-5.200z"/></svg><span class="brand-word"><span class="bw-cash">Cash</span><span class="bw-auto">Auto</span></span></a>
+            <p class="mt-3" style="max-width:320px"><strong>Provoz se nezastaví.</strong> CashAuto, AgroCash a TechCash — jedna rodina pro podnikatele. Výkup vozu, stroje či tahače se zpětným odkupem.</p>
+            <span class="pill mt-3"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l8 3v6c0 5-3.5 8.5-8 11-4.5-2.5-8-6-8-11V5z"/><path d="M9 12l2 2 4-4"/></svg> Rychle · Férově · Přehledně</span>
+          </div>
+          <div>
+            <p class="footer-title">Řešení</p>
+            <ul class="footer-links">
+              <li><a href="/">CashAuto — firemní vozy</a></li>
+              <li><a href="/agrocash.html">AgroCash — zemědělská technika</a></li>
+              <li><a href="/techcash.html">TechCash — autodopravci</a></li>
+              <li><a href="/agrocash.html#kalkulacka">Orientační kalkulačka</a></li>
+              <li><a href="/zadost.html?typ=agro">Nezávazná žádost</a></li>
+            </ul>
+          </div>
+          <div>
+            <p class="footer-title">Společnost</p>
+            <ul class="footer-links">
+              <li><a href="/kontakt.html">Kontakt a údaje o provozovateli</a></li>
+              <li><a href="/ochrana-osobnich-udaju.html">Ochrana osobních údajů</a></li>
+              <li><a href="/cookies.html">Cookies</a></li>
+              <li><a href="/portal.html">Klientská zóna</a></li>
+            </ul>
+          </div>
+          <div>
+            <p class="footer-title">Podpora</p>
+            <ul class="footer-links">
+              <li><a href="/agrocash.html#faq">Časté dotazy</a></li>
+              <li><a href="mailto:info@cashauto.cz">info@cashauto.cz</a></li>
+              <li><a href="tel:+420773280222">+420 773 280 222</a></li>
+
+              <li class="muted">Po–Pá 8–18</li>
+            </ul>
+          </div>
+        </div>
+        <div class="footer-bottom">
+          <span><strong>Povinné informace:</strong> Službu CashAuto provozuje Habitanti mining s.r.o. · IČO 09828524 · DIČ CZ09828524 · Sídlo a adresa pro doručování: Kaprova 42/14, Staré Město, 110&nbsp;00 Praha&nbsp;1 · zapsaná v obchodním rejstříku vedeném Městským soudem v Praze, oddíl C, vložka 343120 · Tel.: <a href="tel:+420773280222">+420 773 280 222</a> · E-mail: <a href="mailto:info@cashauto.cz">info@cashauto.cz</a> · <a href="/kontakt.html#povinne-informace">Kontakt a údaje o provozovateli</a> · <a href="/ochrana-osobnich-udaju.html">Ochrana osobních údajů</a> · <a href="/cookies.html">Cookies</a> · <a href="#" data-consent-open>Nastavení cookies</a></span>
+          <span>Pozor! Tato služba není zdarma — za rezervaci možnosti zpětného odkupu platíte měsíční poplatek.</span>
+          <span>© 2026 Habitanti mining s.r.o. — CashAuto, AgroCash a TechCash. Informace na webu nejsou závaznou nabídkou ani právním poradenstvím; podmínky vždy stanoví smlouva. Služba je určena výhradně podnikatelům a firmám s IČO.</span>
+        </div>
+      </div>
+    </footer><!--/pre:footer--></div>
 
   <script src="assets/js/data.js"></script>
   <script src="assets/js/shell.js"></script>

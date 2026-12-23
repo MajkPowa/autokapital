@@ -211,7 +211,7 @@
             <span class="pill mt-3">${I.shield} Rychle · Férově · Přehledně</span>
           </div>
           <div>
-            <h4>Řešení</h4>
+            <p class="footer-title">Řešení</p>
             <ul class="footer-links">
               <li><a href="/">CashAuto — firemní vozy</a></li>
               <li><a href="/agrocash.html">AgroCash — zemědělská technika</a></li>
@@ -221,7 +221,7 @@
             </ul>
           </div>
           <div>
-            <h4>Společnost</h4>
+            <p class="footer-title">Společnost</p>
             <ul class="footer-links">
               <li><a href="/kontakt.html">Kontakt a údaje o provozovateli</a></li>
               <li><a href="/ochrana-osobnich-udaju.html">Ochrana osobních údajů</a></li>
@@ -230,7 +230,7 @@
             </ul>
           </div>
           <div>
-            <h4>Podpora</h4>
+            <p class="footer-title">Podpora</p>
             <ul class="footer-links">
               <li><a href="${own("faq")}">Časté dotazy</a></li>
               <li><a href="mailto:info@cashauto.cz">info@cashauto.cz</a></li>

@@ -595,8 +595,8 @@ a.card { text-decoration: none; }
 .has-mobile-cta .site-footer { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
 .site-footer .lane { color: var(--dyn); margin-bottom: var(--sp-7); border-radius: 3px; }
 .site-footer .brand { color: var(--paper); }
-.site-footer p strong, .site-footer h4 { color: var(--paper); }
-.site-footer h4 { margin-bottom: 12px; font-size: .9375rem; }
+.site-footer p strong, .site-footer .footer-title { color: var(--paper); }
+.site-footer .footer-title { margin-bottom: 12px; font-size: .9375rem; font-family: var(--font-display, inherit); font-weight: 800; }
 .footer-grid { display: grid; gap: var(--sp-6) var(--sp-5); grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .footer-grid > :first-child { grid-column: 1 / -1; }
 @media (min-width: 900px) { .footer-grid.cols-5 { grid-template-columns: 1.5fr 1fr 1fr 1.3fr 1fr; } .footer-grid.cols-4 { grid-template-columns: 1.6fr 1fr 1fr 1fr; } .footer-grid > :first-child { grid-column: auto; } }

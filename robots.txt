@@ -1,4 +1,18 @@
+# Všechny vyhledávače i AI vyhledávače mají přístup. Názvy jsou vypsané v JEDNÉ skupině schválně:
+# robot s vlastní skupinou by se řídil jen jí a zákazy níže by pro něj neplatily.
 User-agent: *
+User-agent: Googlebot
+User-agent: Google-Extended
+User-agent: bingbot
+User-agent: SeznamBot
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: GPTBot
+User-agent: PerplexityBot
+User-agent: Perplexity-User
+User-agent: Claude-SearchBot
+User-agent: Claude-User
+User-agent: ClaudeBot
 Allow: /
 # Klientskou zónu a interní portály (/portal.html, /admin.html, /aftersales.html)
 # záměrně neblokujeme: mají <meta name="robots" content="noindex,nofollow">
