@@ -16,7 +16,6 @@ body[data-line="agro"] { --dyn: #FFC738; } body[data-line="tech"] { --dyn: #FF7A
 .line-bar button[aria-pressed="true"] i { background: var(--ink) !important; }
 .line-bar button:focus-visible { outline: 2px solid var(--dyn); outline-offset: 2px; box-shadow: none; }
 .line-note { display: flex; align-items: flex-start; gap: 8px; margin: 0 0 16px; padding: 10px 12px; border-radius: 12px; background: var(--paper-2); color: var(--ink); font-size: var(--fs-sm); font-weight: 600; }
-#dashboard .line-note { margin: 16px 0 0; }
 .line-note[hidden] { display: none; }
 .line-note svg { width: 18px; height: 18px; flex: none; margin-top: 1px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
 tr.line-empty td { text-align: center !important; color: var(--muted); font-weight: 600; padding: 22px 12px !important; }
@@ -24,8 +23,7 @@ tr.line-empty td::before { display: none !important; }
 .kb-line { display: inline-flex; align-items: center; gap: 5px; font-weight: 800; color: var(--ink); }
 .kb-line::before { content: ""; width: 8px; height: 8px; border-radius: 2px; transform: skewX(-14deg); background: #D4F23A; }
 .kb-line[data-l="agro"]::before { background: #FFC738; } .kb-line[data-l="tech"]::before { background: #FF7A33; }
-.kb-top .kb-line { margin-left: auto; } .kb-top .kb-line + .kb-seg { margin-left: 0; }
-body:not([data-line="all"]) .kb-top .kb-line { display: none; } body:not([data-line="all"]) .kb-top .kb-seg { margin-left: auto; }
+body:not([data-line="all"]) .kb-top .kb-line { display: none; }
 
 /* ---------- Detail případu ---------- */
 .sheet.wide { width: min(760px, 100vw); }

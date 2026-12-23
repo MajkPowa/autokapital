@@ -1,7 +1,8 @@
 /* =========================================================================
    CashAuto — přepínač řad v administraci (Vše / CashAuto / AgroCash / TechCash)
    Volba se pamatuje v prohlížeči, mění dynamickou barvu a filtruje to, co má u dat
-   uvedenou řadu: CRM pipeline, počty fází na Přehledu a řádky tabulek s data-line.
+   uvedenou řadu: obrazovku Dnes, případy, kontrolu a řádky tabulek s data-line.
+   Na širokém displeji je součástí horní lišty, na užším tvoří pruh pod ní.
    Sekce bez rozlišení řad dostanou poznámku, že ukazují souhrn.
    Musí se načíst PŘED kanban.js.
    ========================================================================= */
@@ -41,8 +42,10 @@
     });
     // sekce bez rozlišení řad
     [].forEach.call(document.querySelectorAll(".app-content [data-line-note]"), function (n) {
-      n.hidden = cur === "all";
-      if (cur !== "all") n.querySelector("span").textContent = "Vybraná řada: " + LINES[cur].label + ". Ukázková data v této části nejsou podle řad rozdělená — vidíte souhrn za všechny.";
+      var seg = !!n.closest("#segmenty");      // segmenty jsou jen pro vozy řady CashAuto
+      n.hidden = cur === "all" || seg && cur === "auto";
+      if (seg && cur !== "all") n.querySelector("span").textContent = "Vybraná řada: " + LINES[cur].label + ". Tabulka platí jen pro vozy řady CashAuto; sazby řady " + LINES[cur].label + " jsou v detailu případu.";
+      else if (cur !== "all") n.querySelector("span").textContent = "Vybraná řada: " + LINES[cur].label + ". Tahle část řady nerozlišuje, vidíte souhrn za všechny.";
     });
   }
   function set(line) {
@@ -62,16 +65,16 @@
       return '<button type="button" data-line="' + k + '" aria-pressed="false"' + (L.what ? ' title="' + L.what + '"' : "") + ">" +
         (L.color ? '<i style="background:' + L.color + '"></i>' : "") + L.short + "</button>";
     }).join("");
-    top.parentNode.insertBefore(bar, top.nextSibling);
+    var wide = window.matchMedia("(min-width: 1180px)"), place = function () { if (wide.matches) top.insertBefore(bar, top.lastElementChild); else top.parentNode.insertBefore(bar, top.nextSibling); };
+    place(); if (wide.addEventListener) wide.addEventListener("change", place);
     bar.addEventListener("click", function (e) { var b = e.target.closest("button[data-line]"); if (b) set(b.dataset.line); });
   }
   // poznámka do sekcí, kde ukázková data řadu nerozlišují
   var NOTE = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.5"/></svg><span></span>';
-  ["dashboard", "report", "segmenty", "scoring", "platby", "rizika", "dokumenty", "compliance"].forEach(function (id) {
+  ["report", "segmenty", "scoring", "platby", "rizika", "dokumenty"].forEach(function (id) {
     var p = document.getElementById(id); if (!p) return;
     var n = document.createElement("p"); n.className = "line-note"; n.setAttribute("data-line-note", ""); n.hidden = true; n.innerHTML = NOTE;
-    var kpi = id === "dashboard" ? document.getElementById("kpiGrid") : null;
-    if (kpi) kpi.parentNode.insertBefore(n, kpi.nextSibling); else p.insertBefore(n, p.firstChild);
+    p.insertBefore(n, p.firstChild);
   });
 
   window.AKline = { LINES: LINES, get: function () { return cur; }, set: set, of: of, cfg: function (item) { return LINES[of(item)]; }, apply: apply };

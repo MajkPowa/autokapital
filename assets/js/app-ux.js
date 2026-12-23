@@ -8,6 +8,7 @@
   var sb = document.querySelector(".sidebar");
   if (!sb) return;
   var links = [].slice.call(sb.querySelectorAll(".side-link[data-target]"));
+  sb.tabIndex = -1;      // posuvný panel sám nemá být zastávkou klávesy Tab
   var toggles = [].slice.call(document.querySelectorAll("[data-sidebar-toggle]"));
 
   // ---------- vysouvací menu: pozadí, Escape, zámek posunu ----------

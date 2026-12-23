@@ -6,16 +6,17 @@
      schránky (hesla ke schránkám jsou jen na serveru, v prohlížeči nikdy).
    • UKÁZKA: nic se neodesílá, zpráva se jen zapíše do přehledu v tomto prohlížeči.
    Doručenou poštu čte každý ve své schránce (email.seznam.cz) — administrace ji nenačítá.
+   Rozepsaná zpráva přežije přepnutí sekce i odhlášení (sessionStorage této záložky).
    Načítá se po kanban.js a před case-detail.js.
    ========================================================================= */
 (function () {
   "use strict";
-  var B = window.AKbackend, K = window.AKkanban;
+  var B = window.AKbackend, K = window.AKkanban, S = window.AKstore;
   var form = document.getElementById("mailForm");
   if (!B || !B.mail || !form) return;
   var $ = function (id) { return document.getElementById(id); };
   var el = { from: $("mailFrom"), to: $("mailTo"), cc: $("mailCc"), cs: $("mailCase"), subject: $("mailSubject"), body: $("mailBody"), send: $("mailSend"), msg: $("mailMsg"), list: $("mailList"), mode: $("mailMode"), lead: $("mailLead"), count: $("mailCount") };
-  var accounts = [], lastSig = "", busy = false;
+  var accounts = [], lastSig = "", busy = false, lastCases = "", wantCase = "";
   var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
   var two = function (n) { return (n < 10 ? "0" : "") + n; };
   function when(iso) { var d = new Date(iso); return isNaN(d) ? "" : d.getDate() + ". " + (d.getMonth() + 1) + ". " + d.getFullYear() + " " + two(d.getHours()) + ":" + two(d.getMinutes()); }
@@ -32,8 +33,23 @@
   function fillCases() {
     if (!K || !el.cs) return;
     var keep = el.cs.value, html = '<option value="">Bez vazby na případ</option>';
-    K.state().forEach(function (col) { col.items.forEach(function (it) { html += '<option value="' + esc(it.id) + '" data-email="' + esc(it.email || "") + '">' + esc(it.id + " · " + (it.name || "")) + "</option>"; }); });
-    el.cs.innerHTML = html; el.cs.value = keep;
+    K.state().forEach(function (col) { col.items.forEach(function (it) { if (S.isLost(it) && it.id !== keep) return; html += '<option value="' + esc(it.id) + '" data-email="' + esc(it.email || "") + '">' + esc(it.id + " · " + (it.name || "")) + "</option>"; }); });
+    if (html === lastCases) return;
+    lastCases = html; el.cs.innerHTML = html; el.cs.value = keep;
+  }
+  // koncept zprávy
+  var FIELDS = ["to", "cc", "subject", "body"], dkey = function () { return "ak_mail_draft_" + ((S && S.me().id) || "x"); };
+  function saveDraft() {
+    var o = { cs: el.cs ? el.cs.value : "" }, any = false;
+    FIELDS.forEach(function (k) { o[k] = el[k].value; if (el[k].value.trim() && !(k === "body" && el.body.value === lastSig)) any = true; });
+    try { if (any) sessionStorage.setItem(dkey(), JSON.stringify(o)); else sessionStorage.removeItem(dkey()); } catch (e) { /* bez úložiště */ }
+  }
+  function loadDraft() {
+    var o = null; try { o = JSON.parse(sessionStorage.getItem(dkey()) || "null"); } catch (e) { /* bez konceptu */ }
+    if (!o) return;
+    FIELDS.forEach(function (k) { if (o[k]) el[k].value = o[k]; });
+    if (o.cs && el.cs) { el.cs.value = o.cs; wantCase = el.cs.value === o.cs ? "" : o.cs; }
+    say("Obnovili jsme rozepsanou zprávu.");
   }
   function renderList(rows) {
     el.count.textContent = rows.length ? String(rows.length) : "";
@@ -53,13 +69,13 @@
     var live = B.mail.live;
     el.mode.textContent = live ? "Ostrý provoz · odesílá se" : "Ukázka · nic neodesíláme";
     el.mode.className = "pill " + (live ? "pill-success" : "pill-muted");
-    if (!live) el.lead.textContent = "V ukázce se e-maily neodesílají. Zpráva se jen zapíše do přehledu v tomto prohlížeči, abyste si postup mohli vyzkoušet.";
-    fillCases(); if (K && K.onMove) K.onMove(fillCases);
+    if (!live) el.lead.textContent = "V ukázce se e-maily neodesílají. Zpráva se jen zapíše do přehledu v tomto prohlížeči.";
+    fillCases(); if (S) S.on("change", function () { fillCases(); if (wantCase) { el.cs.value = wantCase; if (el.cs.value === wantCase) wantCase = ""; } });
     return B.mail.accounts().then(function (list) {
       accounts = list || [];
       if (!accounts.length) { el.from.innerHTML = '<option value="">Žádná adresa</option>'; lock(true, "K vašemu účtu zatím není přiřazená žádná adresa pro odesílání. Přiřadí ji vlastník projektu (tabulka mail_accounts)."); return; }
       el.from.innerHTML = accounts.map(function (a) { return '<option value="' + esc(a.address) + '">' + esc(a.display_name + " <" + a.address + ">") + (a.shared ? " · společná" : "") + "</option>"; }).join("");
-      applySignature();
+      applySignature(); loadDraft();
     }, function (e) { lock(true, e.message); }).then(refresh);
   }
 
@@ -68,14 +84,15 @@
     var o = el.cs.options[el.cs.selectedIndex], mail = o ? o.getAttribute("data-email") : "";
     if (mail && !el.to.value.trim()) el.to.value = mail;
   });
+  form.addEventListener("input", saveDraft); form.addEventListener("change", saveDraft);
   form.addEventListener("submit", function (e) {
     e.preventDefault(); if (busy) return;
     var m = { from: el.from.value, to: el.to.value, cc: el.cc.value, subject: el.subject.value, body: el.body.value, case_id: el.cs ? el.cs.value : "" };
     busy = true; el.send.disabled = true; say("Odesílám…");
     B.mail.send(m).then(function (r) {
       say(r.demo ? "Ukázka: zpráva se neodeslala, je zapsaná v přehledu." : "Odesláno.", "ok");
-      if (m.case_id && K) { var f = K.find(m.case_id); if (f && !r.demo) { (f.item.activity = f.item.activity || []).unshift({ t: when(new Date().toISOString()), k: "mail", x: "E-mail odeslán z administrace: " + m.subject + " (" + m.to + ")" }); K.touch(m.case_id); } }
-      el.to.value = ""; el.cc.value = ""; el.subject.value = ""; el.body.value = ""; lastSig = ""; applySignature();
+      if (m.case_id && K) { var f = K.find(m.case_id); if (f && !r.demo) { S.act(f.item, "mail", "E-mail odeslán z administrace: " + m.subject + " (" + m.to + ")"); K.touch(m.case_id); } }
+      el.to.value = ""; el.cc.value = ""; el.subject.value = ""; el.body.value = ""; lastSig = ""; applySignature(); saveDraft();
       return refresh();
     }, function (err) { say(err.message, "err"); return refresh(); }).then(function () { busy = false; el.send.disabled = false; });
   });

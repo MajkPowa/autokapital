@@ -37,11 +37,11 @@
   }
 
   function formatDate(date) {
-    return date ? new Intl.DateTimeFormat("cs-CZ", { timeZone: "UTC" }).format(date) : "Termín není uveden";
+    return date ? new Intl.DateTimeFormat("cs-CZ", { timeZone: "UTC" }).format(date).replace(/\s/g, "\u00a0") : "Termín není uveden";
   }
 
   function money(amount) {
-    return typeof amount === "number" && isFinite(amount) ? new Intl.NumberFormat("cs-CZ").format(amount) + " Kč" : "částka není uvedena";
+    return typeof amount === "number" && isFinite(amount) ? new Intl.NumberFormat("cs-CZ").format(amount) + "\u00a0Kč" : "částka není uvedena";
   }
 
   function buildPreview(data, value) {
@@ -61,7 +61,7 @@
         channel: settings.buybackChannel,
         date: due && activeCase.earlyBuybackAvailable === true && settings.buybackChannel !== "off" ? dateBefore(due, settings.buybackDays) : null,
         text: activeCase.earlyBuybackAvailable === true
-          ? "Vůz můžete odkoupit kdykoliv za " + money(activeCase.buyback) + ". Připomenutí před platbou " + formatDate(due) + "; odkup je dobrovolný."
+          ? "Vůz můžete odkoupit kdykoliv za " + money(activeCase.buyback) + ". Odkup je dobrovolný."
           : "Možnost předčasného odkupu není v datech potvrzena. Termín nelze určit.",
         available: !!due && activeCase.earlyBuybackAvailable === true
       }
@@ -86,7 +86,7 @@
       var saved = win.localStorage.getItem(storageKey);
       if (saved) {
         settings = normalizeSettings(JSON.parse(saved));
-        status.textContent = "Načteno nastavení z tohoto prohlížeče. Demo nic neodesílá.";
+        status.textContent = "Načteno nastavení z tohoto prohlížeče.";
       }
     } catch (error) {
       status.textContent = "Uložené nastavení nelze načíst. Náhled můžete používat bez uložení.";
@@ -108,17 +108,12 @@
       controls.buybackDays.disabled = value.buybackChannel === "off";
       preview.replaceChildren();
       buildPreview(data, value).forEach(function (reminder) {
-        var card = doc.createElement("div");
-        card.className = "card pad tint";
-        var heading = doc.createElement("h4");
+        var card = doc.createElement("div"), heading = doc.createElement("strong"), schedule = doc.createElement("div"), message = doc.createElement("span");
+        card.className = "pz-prev";
         heading.textContent = reminder.title;
-        var schedule = doc.createElement("p");
-        schedule.className = "mt-3";
-        schedule.textContent = reminder.channel === "off" ? "Vypnuto — vyberte kanál pro náhled."
-          : reminder.available ? "Ukázka: " + formatDate(reminder.date) + " · " + channels[reminder.channel]
-          : "Chybí potvrzený termín v datech — připomenutí nelze naplánovat.";
-        var message = doc.createElement("p");
-        message.className = "muted mb-0";
+        schedule.textContent = reminder.channel === "off" ? "Vypnuto"
+          : reminder.available ? formatDate(reminder.date) + " · " + channels[reminder.channel]
+          : "Chybí termín, připomenutí nelze naplánovat.";
         message.textContent = reminder.text;
         card.append(heading, schedule, message);
         preview.appendChild(card);
@@ -129,20 +124,20 @@
     var now = new Date();
     var today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
     doc.getElementById("reminderDataNote").textContent = due
-      ? "Náhled vychází z ukázkové splatnosti " + formatDate(due) + ". " + (due.getTime() < today ? "Tento termín je již v minulosti; nejde o aktuální výzvu k platbě. " : "") + "Datum konce smlouvy není v demo datech uvedeno."
-      : "V demo datech chybí platné datum splatnosti. Termíny upozornění nelze určit.";
-    doc.getElementById("reminderOverview").textContent = "Ukázkový poplatek: " + money(activeCase.fee) + " · splatnost " + formatDate(due) + ". Nastavte si náhled připomenutí; demo nic neodesílá.";
+      ? "Náhled vychází z ukázkové splatnosti " + formatDate(due) + "." + (due.getTime() < today ? " Termín je už v minulosti, nejde o výzvu k platbě." : "")
+      : "V ukázkových datech chybí datum splatnosti.";
+    doc.getElementById("reminderOverview").textContent = "Vyzkoušejte si připomenutí před splatností " + formatDate(due) + " a možnosti zpětného odkupu. Ukázka nic neodesílá.";
     fillForm(settings);
     render();
     form.addEventListener("change", function () {
       render();
-      status.textContent = "Náhled byl upraven. Změny zatím nejsou uložené; demo nic neodesílá.";
+      status.textContent = "Náhled je upravený, změny zatím nejsou uložené.";
     });
     form.addEventListener("submit", function (event) {
       event.preventDefault();
       try {
         win.localStorage.setItem(storageKey, JSON.stringify(readForm()));
-        status.textContent = "Nastavení uloženo pouze v tomto prohlížeči. Upozornění se v ukázce neodesílají.";
+        status.textContent = "Uloženo jen v tomto prohlížeči. Ukázka nic neodesílá.";
       } catch (error) {
         status.textContent = "Prohlížeč nepovolil uložení. Náhled funguje, ale nastavení se po obnovení stránky neuchová.";
       }

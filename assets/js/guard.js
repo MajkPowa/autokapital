@@ -54,7 +54,7 @@
       btn.setAttribute("aria-expanded", "true");
       menu.addEventListener("click", function (e) {
         var b = e.target.closest("[data-a]"); if (!b) return;
-        if (b.dataset.a === "out") B.signOut().then(function () { location.href = "prihlaseni.html"; });
+        if (b.dataset.a === "out") { b.disabled = true; b.textContent = "Ukládám a odhlašuji…"; saveFirst().then(function () { return B.signOut(); }).then(function () { location.href = "prihlaseni.html"; }); }
         else { close(); var l = document.querySelector('.side-link[data-target="profil"]'); if (l) l.click(); }
       });
       (menu.querySelector("button, a") || menu).focus();
@@ -63,12 +63,38 @@
     document.addEventListener("keydown", function (e) { if (e.key === "Escape" && menu) { close(); btn.focus(); } });
     B.onAuth(function (n) { if (n) { btn.textContent = initials(n); btn.setAttribute("aria-label", "Účet: " + (n.profile.name || n.user.email)); } });
   }
-  // správce: po 30 minutách nečinnosti odhlásit (ostrý režim)
+  // před odhlášením dokončit ukládání případů (case-store.js); co se nestihne, počká v této záložce
+  var saveFirst = function () { return window.AKstore ? window.AKstore.flushNow(5000) : Promise.resolve(); };
+  // správce: po 30 minutách nečinnosti odhlásit (ostrý režim), 2 minuty předem varovat.
+  // Čas poslední činnosti sdílejí všechny otevřené záložky; po probuzení počítače rozhoduje skutečný čas.
   function idleLogout() {
-    var t = 0, LIMIT = 30 * 60 * 1000;
-    var arm = function () { clearTimeout(t); t = setTimeout(function () { B.signOut().then(toLogin); }, LIMIT); };
-    ["pointerdown", "keydown", "scroll", "visibilitychange"].forEach(function (ev) { window.addEventListener(ev, arm, { passive: true }); });
-    arm();
+    var LIMIT = 30 * 60e3, WARN = 2 * 60e3, KEY = "ak_last_active", last = Date.now(), wrote = 0, box = null, back = null, out = false;
+    var stored = function () { try { return +localStorage.getItem(KEY) || 0; } catch (e) { return 0; } };
+    var mark = function () {
+      if (box || out) return;
+      last = Date.now(); if (last - wrote > 5000) { wrote = last; try { localStorage.setItem(KEY, String(last)); } catch (e) { /* jen tato záložka */ } }
+    };
+    function hide() { if (!box) return; box.remove(); box = null; if (back && document.body.contains(back)) back.focus({ preventScroll: true }); }
+    function show() {
+      back = document.activeElement;
+      box = document.createElement("div"); box.className = "idle-warn"; box.setAttribute("role", "alertdialog"); box.setAttribute("aria-modal", "true"); box.setAttribute("aria-labelledby", "idleT");
+      box.innerHTML = '<div><h2 id="idleT">Jste tu ještě?</h2><p>Kvůli bezpečnosti vás za <strong></strong> odhlásíme. ' + (document.querySelector(".dlg form, .sheet.on #cdt_b") ? "Rozepsaný formulář se neuloží, dokončete ho prosím." : "Rozepsané poznámky a e-maily zůstanou uložené.") + '</p><button type="button" class="btn btn-primary">Pokračovat v práci</button></div>';
+      document.body.appendChild(box);
+      box.querySelector("button").addEventListener("click", function () { hide(); mark(); });
+      box.addEventListener("keydown", function (e) { if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); hide(); mark(); } if (e.key === "Tab") { e.preventDefault(); box.querySelector("button").focus(); } });
+      box.querySelector("button").focus();
+    }
+    function check() {
+      if (out) return;
+      last = Math.max(last, Math.min(stored(), Date.now()));
+      var left = LIMIT - (Date.now() - last);
+      if (left <= 0) { out = true; saveFirst().then(function () { return B.signOut(); }).then(toLogin, toLogin); return; }
+      if (left <= WARN) { if (!box) show(); var s = Math.ceil(left / 1000); box.querySelector("strong").textContent = s > 60 ? Math.ceil(s / 60) + " min" : s + " s"; }
+      else hide();
+    }
+    ["pointerdown", "keydown", "wheel", "touchstart"].forEach(function (ev) { window.addEventListener(ev, mark, { passive: true }); });
+    document.addEventListener("visibilitychange", function () { if (!document.hidden) check(); });
+    mark(); setInterval(check, 1000);
   }
 
   B.ready.then(function (s) {

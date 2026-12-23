@@ -10,8 +10,8 @@ Dokud ji nepropojíte, web běží v **ukázkovém režimu**: účty i žádosti
 | --- | --- | --- |
 | Účty a hesla | jen v prohlížeči, bez skutečné ochrany | spravuje Supabase, hesla jen jako otisk na serveru |
 | Administrace | „ukázkový správce“ jedním klikem | jen účty s rolí správce; roli nejde nastavit z webu |
-| Žádost z formuláře | uloží se do prohlížeče | uloží se do databáze, objeví se v pipeline jako Nový lead |
-| CRM pipeline | ukázkové případy | skutečné případy, společné pro všechny správce |
+| Žádost z formuláře | uloží se do prohlížeče | uloží se do databáze, objeví se v administraci jako Nový lead |
+| Případy v administraci | ukázkové případy | skutečné případy, společné pro všechny správce |
 | Klientská zóna | ukázkový případ Jana Nováka | klient vidí jen své žádosti (podle potvrzeného e-mailu) |
 
 ## Postup (asi 20 minut)
@@ -37,7 +37,7 @@ Dokud ji nepropojíte, web běží v **ukázkovém režimu**: účty i žádosti
 7. **Nasazení:** commit + push na `main`.
 8. **První správce:** na webu si založte účet (Přihlásit se → Nový účet), potvrďte e-mail a v SQL Editoru spusťte
    `update public.profiles set role = 'staff' where email = 'vas@email.cz';`
-9. **Zkouška:** odešlete žádost z formuláře → přihlaste se jako správce → žádost je v pipeline ve fázi Nový lead.
+9. **Zkouška:** odešlete žádost z formuláře → přihlaste se jako správce → žádost je na obrazovce Dnes i na nástěnce Případy ve fázi Nový lead.
    Přihlaste se e-mailem ze žádosti jako klient → v klientské zóně vidíte její průběh.
 
 Pokud používáte vlastní doménu pro Supabase, doplňte ji do `connect-src` v hlavičce `prihlaseni.html`.
@@ -94,12 +94,33 @@ Funkce zatím nebyla vyzkoušená na skutečném projektu — první odeslání 
 
 Videomanuál k administraci je na `manual.html` (odkaz je i v nabídce administrace).
 
+## Jak administrace pracuje s případy
+
+- **Dnes** je pracovní seznam: termíny na dnešek, nové žádosti bez telefonátu, případy bez posunu, neodeslané e-maily
+  a chybějící údaje. Kdy se případ ozve jako „bez posunu“, určují lhůty `LIMIT` v `assets/js/case-store.js`
+  (ve dnech pro každou fázi). Jsou to naše výchozí hodnoty, upravte je podle skutečného provozu.
+- **Ukládání:** každá změna se uloží sama a posílá se jen upravený případ. Když tentýž případ mezitím upravil jiný
+  správce, změny se sloučí; pokud oba změnili stejný údaj, platí poslední zápis a předchozí hodnota zůstane v Historii.
+  Stav ukládání je vpravo nahoře. Při výpadku se změny drží v prohlížeči a odešlou se po obnovení spojení.
+- **Kontrola:** 17 kroků ke každému případu. Výplatu musí schválit dva různí správci.
+- **Uzavřít bez obchodu** případ nemaže, jen ho skryje z otevřených; dá se znovu otevřít.
+- **Odhlášení** po 30 minutách nečinnosti (dvě minuty předem se objeví upozornění). Rozepsané poznámky a e-maily
+  zůstanou v dané záložce, rozepsaný formulář (nový případ, úprava šablony, uzavření případu) ne.
+- **Doplnění databáze:** `tools/supabase-migrace-2026-12-23.sql` spusťte v SQL Editoru spolu s nasazením nové
+  administrace (databáze založená později ho nepotřebuje). Zabrání tomu, aby žádost poslaná mimo formulář obsahovala
+  schválení výplaty nebo splněnou kontrolu, a klientovi ukáže, že je jeho případ uzavřený. Dokud soubor nespustíte,
+  administrace funguje, ale klient s uzavřeným případem ho dál vidí jako otevřený a má u něj slib, že se ozveme.
+- **Odebrání správce:** jeho dřívější schválení výplaty se přestanou počítat. U případů, které ještě nejsou vyplacené,
+  proto výplatu schvalte znovu.
+- **Segmenty** jsou pevné údaje z analýzy roku 2025 pro vozy řady CashAuto, ne přehled skutečných případů.
+
 ## Co ostrý režim neřeší (zatím)
 
 - **Doručená pošta v administraci:** administrace e-maily odesílá a eviduje (viz „Pošta v administraci“), ale doručenou poštu nenačítá. Odpovědi klientů čte každý ve své schránce na Seznamu.
-- **Reklamní účty:** dashboard ukazuje ukázková čísla. Skutečné napojení Meta / Google / TikTok / Sklik vyžaduje serverovou funkci s přístupovými tokeny.
-- **Platby, dokumenty a vozidlo v klientské zóně:** zobrazují se jen ukázkovému klientovi; skutečným klientům se ukazuje průběh žádosti a tři čísla.
-- **Ostatní sekce administrace** (Přehled, Měsíční report, Segmenty, Scoring, Vozidla, Platby, Rizika): stále ukázková data.
+- **Reklamní účty:** sekce Reklama a výkon má ukázková čísla, v ostrém režimu se proto nezobrazuje. Skutečné napojení Meta / Google / TikTok / Sklik vyžaduje serverovou funkci s přístupovými tokeny.
+- **Platby, dokumenty a vozidlo v klientské zóně:** zobrazují se jen ukázkovému klientovi; skutečným klientům se ukazuje průběh žádosti, co bude dál a tři čísla uložená u případu (i po podpisu, proto je udržujte shodná se smlouvou).
+- **Ostatní sekce administrace** (Měsíční report, Žádosti, Posouzení, Vozidla, Platby, Rizikové centrum, Dokumenty): mají jen ukázková data, v ostrém režimu se nezobrazují.
+- **Nastavení automatických e-mailů a vlastní znění šablon** se pamatuje jen v prohlížeči daného správce.
 - **Ochrana formuláře proti robotům:** je tam jen jednoduchá past. Při spamu zapněte CAPTCHA (Supabase → Authentication → Attack Protection) nebo omezení počtu žádostí.
 - **Soubory:** nahrávání dokladů v žádosti je vypnuté.
 

@@ -41,7 +41,7 @@
   var validEmail = function (e) { return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(e || "").trim()); };
 
   // ======================================================================= OSTRÝ REŽIM
-  var SKEY = "ak_sb_session";
+  var SKEY = "ak_sb_session", CASE_COLS = "id,stage,position,line,data,created_at,updated_at";
   function sbError(j, status) {
     var raw = (j && (j.error_description || j.msg || j.message || j.error)) || "", code = (j && (j.error_code || j.code || j.error)) || String(status);
     var m = /invalid login|invalid_grant|invalid_credentials/i.test(raw + code) ? "Nesprávný e-mail nebo heslo."
@@ -62,7 +62,7 @@
     return fetch(BASE + path, { method: opt.method || "GET", headers: h, body: opt.body !== undefined ? JSON.stringify(opt.body) : undefined }).then(function (r) {
       return r.text().then(function (t) {
         var j = null; try { j = t ? JSON.parse(t) : null; } catch (e) { j = null; }
-        if (!r.ok) throw sbError(j, r.status);
+        if (!r.ok) { var er = sbError(j, r.status); er.status = r.status; throw er; }
         return j;
       });
     }, function () { throw fail("Nepodařilo se spojit se serverem. Zkontrolujte připojení a zkuste to znovu.", "network"); });
@@ -75,9 +75,16 @@
   function token() {
     var s = ls.get(SKEY);
     if (!s || !s.access_token) return Promise.reject(fail("Přihlášení vypršelo. Přihlaste se znovu.", "no_session"));
+    // v jiné záložce se mezitím přihlásil někdo jiný: jeho oprávněním tu nic neukládat
+    if (current && s.user && s.user.id !== current.user.id) { set(null); return Promise.reject(fail("V tomto prohlížeči se přihlásil jiný účet.", "no_session")); }
     if (s.expires_at - Date.now() > 60000) return Promise.resolve(s.access_token);
     if (!refreshing) refreshing = sb("/auth/v1/token?grant_type=refresh_token", { method: "POST", body: { refresh_token: s.refresh_token } })
-      .then(function (j) { refreshing = null; return storeTokens(j).access_token; }, function (e) { refreshing = null; ls.del(SKEY); set(null); throw e; });
+      .then(function (j) { refreshing = null; return storeTokens(j).access_token; }, function (e) {
+        refreshing = null;
+        var n = ls.get(SKEY); if (n && n.refresh_token !== s.refresh_token && n.expires_at - Date.now() > 60000) return token();      // obnovila ho jiná záložka
+        if (e.status >= 400 && e.status < 500 && e.status !== 429) { ls.del(SKEY); set(null); }      // výpadek sítě nebo serveru není důvod k odhlášení
+        throw e;
+      });
     return refreshing;
   }
   function loadProfile(user) {
@@ -101,7 +108,11 @@
     init: function () {
       var h = hashSession();
       var start = h ? sb("/auth/v1/user", { token: h.tokens.access_token }).then(function (u) { h.tokens.user = u; storeTokens(h.tokens); api.linkType = h.type; }) : Promise.resolve();
-      return start.then(function () { var s = ls.get(SKEY); return s && s.user ? loadProfile(s.user) : set(null); }).catch(function () { ls.del(SKEY); return set(null); });
+      return start.then(function () { var s = ls.get(SKEY); return s && s.user ? loadProfile(s.user) : set(null); }).catch(function (e) {
+        // jako v token(): kvůli výpadku sítě nebo serveru se přihlášení neruší, jinak by skončilo i v ostatních záložkách
+        if (e && (e.code === "no_session" || e.status >= 400 && e.status < 500 && e.status !== 429)) ls.del(SKEY);
+        return set(null);
+      });
     },
     signUp: function (d) {
       return sb("/auth/v1/signup", { method: "POST", body: { email: d.email, password: d.password, data: cleanProfile(d) } }).then(function (j) {
@@ -110,6 +121,7 @@
       });
     },
     signIn: function (email, password) {
+      current = null;
       return sb("/auth/v1/token?grant_type=password", { method: "POST", body: { email: email, password: password } }).then(function (j) { return loadProfile(storeTokens(j).user); });
     },
     signOut: function () {
@@ -134,14 +146,41 @@
       // klient: jen přehled svých případů přes funkci my_cases (bez interních poznámek); správce: celá tabulka
       if (!current || current.role !== "staff") {
         return token().then(function (t) { return sb("/rest/v1/rpc/my_cases", { method: "POST", token: t, body: {} }); })
-          .then(function (rows) { return (rows || []).map(function (r) { return { id: r.id, line: r.line || "auto", _stage: r.stage, _created: r.created_at, car: r.car || "", vykup: r.vykup || 0, fee: r.fee || 0 }; }); });
+          .then(function (rows) { return (rows || []).map(function (r) {
+            var o = { id: r.id, line: r.line || "auto", _stage: r.stage, _created: r.created_at, car: r.car || "", vykup: r.vykup || 0, fee: r.fee || 0 };
+            if (r.stage_at) o._stageAt = r.stage_at;      // jen s doplněnou funkcí my_cases (tools/supabase-migrace-2026-12-23.sql)
+            if (r.closed) o.closed = true;
+            return o;
+          }); });
       }
-      return token().then(function (t) { return sb("/rest/v1/cases?select=id,stage,position,line,data,created_at&order=position.asc,created_at.desc", { token: t }); })
-        .then(function (rows) { return (rows || []).map(function (r) { return Object.assign({}, r.data || {}, { id: r.id, line: r.line || "auto", _stage: r.stage, _pos: r.position, _created: r.created_at }); }); });
+      return live.caseRows().then(function (rows) { return rows.map(function (r) { return Object.assign({}, r.data || {}, { id: r.id, line: r.line || "auto", _stage: r.stage, _pos: r.position, _created: r.created_at }); }); });
     },
-    saveCases: function (rows) {
-      if (!rows.length) return Promise.resolve(true);
-      return token().then(function (t) { return sb("/rest/v1/cases?on_conflict=id", { method: "POST", token: t, prefer: "resolution=merge-duplicates,return=minimal", body: rows }); }).then(function () { return true; });
+    // ---- případy pro administraci (jen správci). Řádek = { id, stage, position, line, data, created_at, updated_at }
+    // since = nejnovější známé updated_at → vrátí jen řádky změněné později
+    // (po stránkách, databáze vrací nejvýš 1000 řádků najednou)
+    caseRows: function (since) {
+      var PAGE = 1000, out = [];
+      var next = function (from) {
+        return token().then(function (t) { return sb("/rest/v1/cases?select=" + CASE_COLS + (since ? "&updated_at=gt." + encodeURIComponent(since) : "") + "&order=position.asc,created_at.desc,id.asc&limit=" + PAGE + "&offset=" + from, { token: t }); })
+          .then(function (r) { r = r || []; out = out.concat(r); return r.length === PAGE ? next(from + PAGE) : out; });
+      };
+      return next(0);
+    },
+    caseRow: function (id) { return token().then(function (t) { return sb("/rest/v1/cases?id=eq." + encodeURIComponent(id) + "&select=" + CASE_COLS, { token: t }); }).then(function (r) { return (r && r[0]) || null; }); },
+    // Uloží jen předané sloupce jednoho případu. S expected (známé updated_at) se zapíše jen tehdy, když řádek
+    // mezitím nezměnil někdo jiný; jinak vrátí null a volající změny sloučí.
+    patchCase: function (id, patch, expected) {
+      return token().then(function (t) {
+        return sb("/rest/v1/cases?id=eq." + encodeURIComponent(id) + (expected ? "&updated_at=eq." + encodeURIComponent(expected) : "") + "&select=" + CASE_COLS, { method: "PATCH", token: t, prefer: "return=representation", body: patch });
+      }).then(function (r) { return (r && r[0]) || null; });
+    },
+    createCase: function (row) {
+      return token().then(function (t) { return sb("/rest/v1/cases?select=" + CASE_COLS, { method: "POST", token: t, prefer: "return=representation", body: row }); })
+        .then(function (r) { if (!r || !r[0]) throw fail("Případ se nepodařilo založit.", "create"); return r[0]; });
+    },
+    listStaff: function () {
+      return token().then(function (t) { return sb("/rest/v1/profiles?role=eq.staff&select=id,name,email&order=name.asc", { token: t }); })
+        .then(function (r) { return (r || []).map(function (p) { return { id: p.id, name: String(p.name || "").trim() || String(p.email || "").split("@")[0] || "Správce" }; }); });
     },
     // ---- pošta: adresy, ze kterých smí přihlášený správce psát, odeslání přes serverovou funkci, přehled odeslaných
     mailAccounts: function () {
@@ -230,7 +269,8 @@
       return Promise.resolve((ls.get(AKEY) || []).filter(function (c) { return current.role === "staff" || String(c.email || "").toLowerCase() === mine; })
         .map(function (c) { var w = where[c.id]; return Object.assign({}, c, w ? w.it : {}, { _stage: w ? w.stage : "lead" }); }));
     },
-    saveCases: function () { return Promise.resolve(true); },
+    // ukázka: případy drží assets/js/case-store.js v localStorage, sem se nic neposílá
+    listStaff: function () { return Promise.resolve([{ id: "demo-staff", name: "Ukázkový správce" }, { id: "demo-staff-2", name: "Ukázková kolegyně" }, { id: "demo-staff-3", name: "Ukázkový technik" }]); },
     // pošta v ukázce: nic se neodesílá, zpráva se jen zapíše do přehledu v tomto prohlížeči
     mailAccounts: function () {
       var n = (current && current.profile && current.profile.name) || "Správce";
@@ -271,7 +311,14 @@
     demoLogin: function (role) { return LIVE ? Promise.reject(fail("Ukázkové účty jsou v ostrém režimu vypnuté.", "live")) : demo.demoLogin(role === "staff" ? "staff" : "client"); },
     submitApplication: function (c) { return impl.submitApplication(c); },
     listCases: function () { return impl.listCases(); },
-    saveCases: function (rows) { return impl.saveCases(rows); },
+    // ---- případy (jen správci, jen ostrý režim; v ukázce je drží case-store.js)
+    cases: {
+      rows: function (since) { return staffOnly() || live.caseRows(since); },
+      row: function (id) { return staffOnly() || live.caseRow(id); },
+      patch: function (id, patch, expected) { return staffOnly() || live.patchCase(id, patch, expected); },
+      create: function (row) { return staffOnly() || live.createCase(row); }
+    },
+    listStaff: function () { return staffOnly() || impl.listStaff(); },
     takeDemoApplications: function () { return LIVE ? [] : demo.takeApplications(); },
     // ---- pošta (jen správci)
     mail: {
@@ -294,7 +341,12 @@
       }
     }
   };
-  function staffOnly() { return current && current.role === "staff" ? null : Promise.reject(fail("Poštu mohou používat jen přihlášení správci.", "forbidden")); }
+  function staffOnly() { return current && current.role === "staff" ? null : Promise.reject(fail("Tato část je jen pro přihlášené správce.", "forbidden")); }
+  // odhlášení nebo přihlášení jiného účtu v jiné záložce platí i tady
+  if (LIVE) window.addEventListener("storage", function (e) {
+    if (!current || (e.key && e.key !== SKEY)) return;
+    var s = ls.get(SKEY); if (!s || !s.user || s.user.id !== current.user.id) set(null);
+  });
   api.ready = impl.init().then(function () { return current; }, function () { return set(null); });
   window.AKbackend = api;
 })();
