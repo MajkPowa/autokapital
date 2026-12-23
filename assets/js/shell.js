@@ -95,7 +95,7 @@
     return `<div class="brand-family"><div class="container brand-family-inner">
       <p><strong>Provoz se nezastaví.</strong><span> Rodina CashAuto</span></p>
       <nav aria-label="Produktové řady CashAuto">${[
-        ["home", "/index.html", "CashAuto"], ["agro", "/agrocash.html", "AgroCash"], ["tech", "/techcash.html", "TechCash"]
+        ["home", "/", "CashAuto"], ["agro", "/agrocash.html", "AgroCash"], ["tech", "/techcash.html", "TechCash"]
       ].map(([key, href, label]) => `<a href="${href}"${active === key ? ' aria-current="page"' : ""}>${label}</a>`).join("")}</nav>
     </div></div>`;
   }
@@ -115,7 +115,7 @@
           <thead><tr><th scope="col">Produktová řada</th><th scope="col">Výkup</th><th scope="col">Poplatek za měsíc</th></tr></thead>
           <tbody>${["auto", "agro", "tech"].map(key => {
             const v = verticals[key];
-            const href = key === "auto" ? "/index.html" : key === "agro" ? "/agrocash.html" : "/techcash.html";
+            const href = key === "auto" ? "/" : key === "agro" ? "/agrocash.html" : "/techcash.html";
             return `<tr${key === current ? ' class="pricing-current"' : ""}><th scope="row"><a href="${href}">${v.name}</a><span>${v.label}</span></th><td>${percent(v.vykupRate)}</td><td>${percent(v.feeRate)}</td></tr>`;
           }).join("")}</tbody></table></div>
         <p class="pricing-note"><strong>Obě procenta vycházejí z odhadní hodnoty, nikoli z vyplacené částky.</strong> Nižší procentní sazba proto sama o sobě neznamená nižší poplatek v Kč. Konkrétní výkupní cenu, poplatky za zvolenou dobu a cenu zpětného odkupu uvidíte před podpisem.</p>
@@ -127,13 +127,13 @@
   // Kotvy „Jak to funguje“ / „Kalkulačka“ / „Časté dotazy“ vedou na sekci AKTUÁLNÍ stránky
   // (agrocash.html a techcash.html mají vlastní), jinak na hlavní stránku. Volá se až při renderu (DOM je k dispozici).
   function own(id) {
-    return document.getElementById(id) ? location.pathname + "#" + id : "/index.html#" + id;
+    return document.getElementById(id) ? location.pathname + "#" + id : "/#" + id;
   }
 
   // Hlavní menu = obsah; tři produktové řady nese pás rodiny značek (viditelný na všech šířkách).
   // Mobilní menu obsahuje obojí.
   const LINES = [
-    { label: "CashAuto", href: "/index.html", key: "home" },
+    { label: "CashAuto", href: "/", key: "home" },
     { label: "AgroCash", href: "/agrocash.html", key: "agro" },
     { label: "TechCash", href: "/techcash.html", key: "tech" },
   ];
@@ -213,7 +213,7 @@
           <div>
             <h4>Řešení</h4>
             <ul class="footer-links">
-              <li><a href="/index.html">CashAuto — firemní vozy</a></li>
+              <li><a href="/">CashAuto — firemní vozy</a></li>
               <li><a href="/agrocash.html">AgroCash — zemědělská technika</a></li>
               <li><a href="/techcash.html">TechCash — autodopravci</a></li>
               <li><a href="${own("kalkulacka")}">Orientační kalkulačka</a></li>

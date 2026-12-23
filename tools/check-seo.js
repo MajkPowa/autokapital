@@ -39,7 +39,7 @@ for (const f of files) {
   if (!noindex && !desc) warn(f, "missing meta description");
   if (desc.length > LIMITS.descMax) warn(f, `description too long (${desc.length} > ${LIMITS.descMax})`);
   else if (desc && !noindex && desc.length < LIMITS.descMin) soft(f, `description short (${desc.length} < ${LIMITS.descMin})`);
-  if (!/rel="canonical"/.test(s)) warn(f, "missing canonical");
+  if (r !== "404.html" && !/rel="canonical"/.test(s)) warn(f, "missing canonical"); // 404 odpovídá na libovolné adrese → canonical nemá
   if (!noindex && !/property="og:title"/.test(s)) warn(f, "missing og:title");
   // Headings: exactly one h1, h1 first, no skipped levels (h2 → h4).
   const levels = [...body.matchAll(/<h([1-6])[\s>]/gi)].map((m) => +m[1]);
