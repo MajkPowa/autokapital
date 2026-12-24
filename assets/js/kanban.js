@@ -360,6 +360,23 @@
     }
   });
 
+  // ---------- dvojklik a podržená klávesa ----------
+  // Po posunu nebo zapsání hovoru se obsah pod kurzorem změní. Druhé kliknutí dvojkliku by proto posunulo
+  // případ ještě jednou nebo zasáhlo jiného klienta; patří k prvnímu, proto se přeskočí.
+  var AGAIN = 500, press = null, acted = null;
+  S.on("change", function () { if (press) acted = press; });
+  document.addEventListener("click", function (e) {
+    if (!e.detail) return;      // klávesnice a volání ze skriptu
+    if (acted && e.timeStamp - acted.t < AGAIN && Math.abs(e.clientX - acted.x) < 13 && Math.abs(e.clientY - acted.y) < 13) { e.preventDefault(); e.stopImmediatePropagation(); return; }
+    acted = null;
+    if (e.target.closest("input, select, textarea, label")) return;      // zaškrtnutí jde hned vzít zpět
+    var p = press = { t: e.timeStamp, x: e.clientX, y: e.clientY }; setTimeout(function () { if (press === p) press = null; }, 0);
+  }, true);
+  document.addEventListener("keydown", function (e) {
+    if (!e.repeat || !e.target.closest) return;
+    if (e.key === "Enter" && e.target.closest("button, a, .kb-card") || e.shiftKey && /^Arrow(Left|Right)$/.test(e.key) && e.target.closest(".kb-card")) { e.preventDefault(); e.stopImmediatePropagation(); }
+  }, true);
+
   // ---------- klik a klávesnice na nástěnce ----------
   var suppressClick = false;
   board.addEventListener("click", function (e) {
