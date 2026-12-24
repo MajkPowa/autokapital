@@ -66,6 +66,9 @@ python tools/apply-pictograms.py --check   # piktogramy v HTML odpovídají sad�
 
 ## Technologie
 Statický web — HTML5 + CSS + vanilla JS (`assets/js/data.js`, `shell.js`, `app.js`). Bez build kroku.
+`data.js` načítají všechny stránky a patří do něj jen údaje pro každého návštěvníka; ukázkového klienta má `data-portal.js`
+(jen `portal.html`), ukázkové případy a přehledy `data-admin.js` (jen `admin.html` a `aftersales.html`). I tyto dva soubory
+jsou veřejně stažitelné, skutečné případy a interní čísla patří do databáze.
 Fotky v `assets/img/`, starší zdrojové podklady v `Public/` (web je už nepoužívá). Odkazy v hlavičce/patičce jsou root-absolutní.
 
 ## Lokální spuštění

@@ -112,7 +112,6 @@ Videomanuál k administraci je na `manual.html` (odkaz je i v nabídce administr
   administrace funguje, ale klient s uzavřeným případem ho dál vidí jako otevřený a má u něj slib, že se ozveme.
 - **Odebrání správce:** jeho dřívější schválení výplaty se přestanou počítat. U případů, které ještě nejsou vyplacené,
   proto výplatu schvalte znovu.
-- **Segmenty** jsou pevné údaje z analýzy roku 2025 pro vozy řady CashAuto, ne přehled skutečných případů.
 
 ## Co ostrý režim neřeší (zatím)
 

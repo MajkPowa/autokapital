@@ -226,7 +226,6 @@ body.dlg-open { overflow: hidden; }
 .sec-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
 .sec-lead { max-width: 78ch; margin: 0 0 14px; color: var(--muted); font-size: .9375rem; line-height: 1.5; } .sec-lead strong { color: var(--ink); }
 .sec-t { margin: 0 0 6px; font-size: 1.125rem; line-height: 1.25; } .sec-fine { max-width: 86ch; margin: 14px 0 0; color: var(--muted); font-size: .8125rem; line-height: 1.5; } .card > .sec-fine { margin: 6px 0 12px; }
-.sec-two { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px; align-items: start; } .sec-list { margin: 8px 0 0; padding-left: 18px; font-size: .9375rem; line-height: 1.5; } .sec-list li + li { margin-top: 8px; }
 .app-content .table { font-size: .8125rem; } .mail-grid .field { margin-top: 12px; } .mail-grid .muted { font-weight: 400; }
 
 /* oznámení leží nad otevřeným detailem i okny a nezakrývá jeho tlačítka dole */
@@ -260,6 +259,6 @@ body.dlg-open { overflow: hidden; }
   .cd-plan { grid-template-columns: 1fr 1fr; align-items: end; } .cd-duen { grid-column: 1 / -1; grid-row: 1; } .cd-dueq { grid-column: 1 / -1; justify-content: stretch; } .cd-dueq .btn-sm { flex: 1; min-height: 40px; justify-content: center; } .cd-plan input, .cd-plan select, .cd-note-new textarea { font-size: 1rem; min-height: 44px; } .cd-call { flex: 1 1 100%; order: 3; } .cd-call .btn { flex: 1; }
   .sheet .sh-three { grid-template-columns: 1fr; } .sheet .sh-three div { display: flex; } .cd-lost { flex-wrap: wrap; } .sheet-foot { padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0px)); } .sheet-foot .btn { padding: 0 10px; font-size: .8125rem; } .cd-losebtn { white-space: normal !important; line-height: 1.15; } .cd-inbtn { flex-wrap: wrap; } .cd-inbtn .btn { flex: 1 1 auto; justify-content: center; } .cd-ares { flex-wrap: wrap; }
   .dlg-back { padding: 0; place-items: end stretch; } .dlg, .dlg.wide, .dlg.pal { width: 100%; max-height: 94dvh; overflow-y: auto; border-width: 1.5px 0 0; border-radius: 20px 20px 0 0; } .dlg-h { position: sticky; top: 0; z-index: 2; background: var(--paper); } .dlg.pal { height: 80dvh; } .dlg-f { position: sticky; bottom: 0; padding: 10px 0 env(safe-area-inset-bottom, 0px); background: var(--paper); } .dlg-f .btn { flex: 1; justify-content: center; } .nc-line { grid-template-columns: 1fr; } .nc-line label > span { grid-template-columns: auto auto 1fr; } .nc-line small { grid-column: 3; } .ls-r { grid-template-columns: 1fr; }
-  .sec-two { grid-template-columns: 1fr; } .sec-head { display: grid; gap: 0; } .kb-skel { grid-template-columns: 1fr 1fr; } .ct-main { padding: 14px; } .ct-title { flex-wrap: wrap; } .ct-item input { width: 24px; height: 24px; }
+  .sec-head { display: grid; gap: 0; } .kb-skel { grid-template-columns: 1fr 1fr; } .ct-main { padding: 14px; } .ct-title { flex-wrap: wrap; } .ct-item input { width: 24px; height: 24px; }
 }
 @media (prefers-reduced-motion: reduce) { .sync i, .kb-skel i { animation: none !important; } }

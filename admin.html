@@ -56,12 +56,6 @@
         Pošta
       </button>
 
-      <div class="nav-group-label">Podklady</div>
-      <button class="side-link" data-target="segmenty" data-title="Segmenty">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 5a3.5 3.5 0 0 1 0 7"/><path d="M17.5 13.5a6.5 6.5 0 0 1 4 6.5"/></svg>
-        Segmenty
-      </button>
-
       <div class="nav-group-label" data-demo-only>Jen v ukázce</div>
       <button class="side-link" data-demo-only data-target="report" data-title="Měsíční report">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M6 15l4-5 4 3 5-7"/></svg>
@@ -163,36 +157,6 @@
           <h2 class="sec-t">Reklama a výkon</h2>
           <p class="sec-lead">Propojené reklamní účty a nejdůležitější čísla na jednom místě: útrata, odeslané žádosti a cena za žádost. Řadu přepnete v pruhu nahoře.</p>
           <div class="mt-4" id="adsRoot"></div>
-        </section>
-
-        <!-- ============ SEGMENTY ============ -->
-        <section class="tab-panel" id="segmenty">
-          <p class="sec-lead">Interní cenová politika podle vozového segmentu: hodnota, stáří a stav vozu. Přesnou částku v Kč vidí klient vždy před podpisem.</p>
-          <div class="card pad">
-            <div class="table-wrap">
-              <table class="table rowhover">
-                <thead>
-                  <tr><th>Segment vozu</th><th class="num">Podíl případů</th><th class="num">Rezervační poplatek</th><th>Strop</th><th>Tón</th><th>Kanály</th><th>Poznámka</th></tr>
-                </thead>
-                <tbody id="segmentsBody"></tbody>
-              </table>
-            </div>
-          </div>
-          <div class="sec-two">
-            <div class="card pad-lg">
-              <h2 class="sec-t">Typický případ 2025</h2>
-              <p class="sec-fine" style="margin-top:0">Průměry z analýzy roku 2025, ne aktuální data.</p>
-              <div class="table-wrap"><table class="table"><tbody id="typicalClientBody"></tbody></table></div>
-            </div>
-            <div class="card pad-lg">
-              <h2 class="sec-t">Pravidla</h2>
-              <ul class="sec-list">
-                <li>Hlavní část obchodu tvoří segmenty C1–C3, nejvíc případů je v C3.</li>
-                <li>Vozy mimo kritéria (segment E) nevykupujeme a zranitelné skupiny neoslovujeme.</li>
-                <li>Tón a kanály slouží jen marketingu. Do posuzování žádostí nevstupují a nevyužívají citlivé osobní údaje ani data ze sociálních sítí.</li>
-              </ul>
-            </div>
-          </div>
         </section>
 
         <!-- ============ ŽÁDOSTI ============ -->
@@ -395,6 +359,7 @@
 
   <script src="assets/js/live-mode.js"></script>
   <script src="assets/js/data.js"></script>
+  <script src="assets/js/data-admin.js"></script>
   <script src="assets/js/shell.js"></script>
   <script src="assets/js/app.js"></script>
   <script>
@@ -504,34 +469,6 @@
         rc.innerHTML = channelCards + grandCard;
       }
 
-      // ----- Segmenty (diferencovaný rezervační poplatek — interní pricing) -----
-      var sb = document.getElementById("segmentsBody");
-      if (sb && AK.segments) {
-        sb.innerHTML = AK.segments.map(function (s) {
-          var isE = s.key === "E";
-          var segCell = '<strong>' + esc(s.label) + '</strong>' + (isE ? ' <span class="pill pill-danger">Neoslovovat</span>' : "");
-          return '<tr>' +
-            '<td>' + segCell + '</td>' +
-            '<td class="num mono">' + esc(s.share) + '</td>' +
-            '<td class="num mono">' + esc(s.feePct) + '</td>' +
-            '<td class="muted">' + esc(s.cap) + '</td>' +
-            '<td class="muted">' + esc(s.tone) + '</td>' +
-            '<td class="muted">' + esc(s.channels) + '</td>' +
-            '<td class="muted">' + esc(s.note) + '</td>' +
-            '</tr>';
-        }).join("");
-      }
-      var tcb = document.getElementById("typicalClientBody");
-      if (tcb && AK.typicalClient) {
-        var tc = AK.typicalClient;
-        tcb.innerHTML =
-          '<tr><td class="muted">Právní forma</td><td class="num mono"><strong>' + tc.form + '</strong></td></tr>' +
-          '<tr><td class="muted">Stáří auta</td><td class="num mono"><strong>' + String(tc.carAge).replace(".", ",") + ' roku</strong></td></tr>' +
-          '<tr><td class="muted">Nájezd</td><td class="num mono"><strong>' + num(tc.mileage) + ' km</strong></td></tr>' +
-          '<tr><td class="muted">Tržní cena vozu</td><td class="num mono"><strong>' + czk(tc.marketValue) + '</strong></td></tr>' +
-          '<tr><td class="muted">Predikce skóre 2026</td><td class="num mono"><strong>' + tc.score2026 + '</strong></td></tr>';
-      }
-
       // ----- Leads table (podnikatelé a firmy s IČO, model výkupu) -----
       var lb = document.getElementById("leadsBody");
       if (lb && AK.adminLeads) {
@@ -599,7 +536,7 @@
       // ----- Document templates (model výkupu) -----
       var dg = document.getElementById("docGrid");
       if (dg) {
-        var templates = AK.documents ? AK.documents.map(function (d) { return d.name; }) : [
+        var templates = [
           "Kupní smlouva na vozidlo", "Předávací protokol ke kupní smlouvě", "Smlouva o výpůjčce",
           "Předávací protokol k výpůjčce", "Smlouva o právu zpětné koupě", "Informační dokument pro klienta"
         ];

@@ -2,7 +2,7 @@
    CashAuto — klientská zóna (portal.html): stav žádosti, podpora a profil
    • skutečný klient vidí jen SVÉ žádosti a případy (B.listCases() = my_cases podle e-mailu účtu):
      číslo, řada, krok, datum podání, předmět, výkupní cena, rezervační poplatek, případně datum kroku a uzavření. Co nepřijde, nezobrazujeme.
-   • ukázkový klient (jen ukázkový režim) vidí vzorový případ z data.js včetně plateb a dokumentů.
+   • ukázkový klient (jen ukázkový režim) vidí vzorový případ z data-portal.js včetně plateb a dokumentů.
    • požadavky odcházejí e-mailem klienta (mailto) s předvyplněným číslem případu; v ukázkovém režimu
      se e-mail neotevírá, jen se to řekne.
    Vyžaduje backend.js a guard.js (událost ak:auth).

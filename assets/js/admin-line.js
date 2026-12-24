@@ -42,10 +42,8 @@
     });
     // sekce bez rozlišení řad
     [].forEach.call(document.querySelectorAll(".app-content [data-line-note]"), function (n) {
-      var seg = !!n.closest("#segmenty");      // segmenty jsou jen pro vozy řady CashAuto
-      n.hidden = cur === "all" || seg && cur === "auto";
-      if (seg && cur !== "all") n.querySelector("span").textContent = "Vybraná řada: " + LINES[cur].label + ". Tabulka platí jen pro vozy řady CashAuto; sazby řady " + LINES[cur].label + " jsou v detailu případu.";
-      else if (cur !== "all") n.querySelector("span").textContent = "Vybraná řada: " + LINES[cur].label + ". Tahle část řady nerozlišuje, vidíte souhrn za všechny.";
+      n.hidden = cur === "all";
+      if (cur !== "all") n.querySelector("span").textContent = "Vybraná řada: " + LINES[cur].label + ". Tahle část řady nerozlišuje, vidíte souhrn za všechny.";
     });
   }
   function set(line) {
@@ -71,7 +69,7 @@
   }
   // poznámka do sekcí, kde ukázková data řadu nerozlišují
   var NOTE = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.5"/></svg><span></span>';
-  ["report", "segmenty", "scoring", "platby", "rizika", "dokumenty"].forEach(function (id) {
+  ["report", "scoring", "platby", "rizika", "dokumenty"].forEach(function (id) {
     var p = document.getElementById(id); if (!p) return;
     var n = document.createElement("p"); n.className = "line-note"; n.setAttribute("data-line-note", ""); n.hidden = true; n.innerHTML = NOTE;
     p.insertBefore(n, p.firstChild);
