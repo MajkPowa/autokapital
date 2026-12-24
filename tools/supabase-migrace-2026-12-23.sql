@@ -15,9 +15,13 @@ begin;
 -- 1) žádosti z webu
 create or replace function public.cases_public_insert() returns trigger
 language plpgsql security definer set search_path = public as $$
+declare
+  reklama boolean := coalesce(new.id ~ '^FB-[A-Za-z0-9_]{1,8}$', false);
+  info text; cas text;
 begin
   if coalesce(auth.role(), '') in ('anon', 'authenticated') and not public.is_staff() then
     if jsonb_typeof(new.data) is distinct from 'object' then new.data := '{}'::jsonb; end if;
+    info := new.data #>> '{activity,0,x}'; cas := new.data #>> '{activity,0,t}';
     -- žádost nese jen jednoduché hodnoty (texty, čísla, ano/ne); schválení, kontrola, historie, dokumenty
     -- a e-maily jsou seznamy, a tím odpadnou všechny najednou
     new.data := (
@@ -26,10 +30,16 @@ begin
       where jsonb_typeof(e.value) in ('string', 'number', 'boolean')
         and e.key not in ('__proto__', 'owner', 'ownerName', 'due', 'dueNote', 'stageAt')
     );
+    -- lead z reklamy na Facebooku zapisuje skript v tabulce leadů: ponechá se číslo FB-… (odkazuje na něj tabulka i e-mail
+    -- a brání zdvojení) a jediný záznam historie s odpověďmi z formuláře
+    if reklama and info like 'Lead z formuláře v reklamě. %' then
+      new.data := new.data || jsonb_build_object('activity', jsonb_build_array(
+        jsonb_build_object('t', left(coalesce(cas, ''), 40), 'k', 'info', 'x', left(info, 3000))));
+    end if;
     new.created_at := now();
     new.updated_at := now();
-    -- číslo případu přiděluje vždy databáze (vlastní číslo by mohlo zablokovat budoucí žádosti)
-    if new.id is distinct from 'AK-' || (select last_value from public.case_seq) then
+    -- ostatní čísla přiděluje vždy databáze (vlastní číslo by mohlo zablokovat budoucí žádosti)
+    if not reklama and new.id is distinct from 'AK-' || (select last_value from public.case_seq) then
       new.id := 'AK-' || nextval('public.case_seq');
     end if;
   end if;
